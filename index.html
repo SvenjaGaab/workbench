@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench</title>
+<meta name="description" content="Workbench by Svenja Gaab: hands-on tools for change, projects and org design. Runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;800&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141418);--ink:light-dark(#1b1b1f,#f1f1f3);--grau:light-dark(#555,#b4b4ba);--hell:light-dark(#f6f6f4,#1f1f25);--linie:light-dark(#d6d6d6,#3a3a42);--blau:light-dark(#1f3fbf,#9fb0ff);--kuli:#1f3fbf;--mark:#ffe14d;--sans:"Atkinson Hyperlegible Next",Arial,sans-serif;--mono:"Atkinson Hyperlegible Mono","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--sans)}
+h1,h2{font-weight:800;line-height:1.1;margin:0}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.top{background:var(--kuli);color:#fff;padding:18px 0 56px}
+.bar{display:flex;justify-content:flex-end}
+.lang{display:flex;border:2px solid #fff;border-radius:6px;overflow:hidden}
+.lang button{min-height:36px;min-width:44px;padding:4px 10px;border:0;background:transparent;color:#fff;font:14px var(--mono);cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--kuli);font-weight:800}
+.top h1{font-size:clamp(44px,8vw,96px);margin:36px 0 10px;letter-spacing:-.01em}
+.sub{font-size:clamp(20px,2.6vw,28px);margin:0 0 18px;max-width:30ch}
+.intro{margin:0;max-width:58ch;opacity:.92}
+.tools{padding:44px 0 24px}
+.lbl{font:14px/1.4 var(--mono);color:var(--blau);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.tool{display:block;border:2px solid var(--ink);border-radius:6px;padding:22px;color:inherit;text-decoration:none}
+.tool:hover{background:var(--hell)}
+.tool h2{font-size:25px;margin-bottom:8px}
+.tool p{margin:0 0 14px;color:var(--grau);font-size:16px}
+.tool span{font-weight:800;color:var(--blau)}
+.soon{border:2px dashed var(--linie);border-radius:6px;padding:22px;color:var(--grau);display:flex;align-items:center}
+.foot{padding:28px 0 48px;font:14px/1.5 var(--mono);color:var(--grau)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar"><div class="lang" role="group" aria-label="Language / Sprache"><button id="lDe" lang="de" aria-pressed="false">DE</button><button id="lEn" lang="en" aria-pressed="false">EN</button></div></div>
+  <h1>Workbench</h1>
+  <p class="sub" data-t="sub"></p>
+  <p class="intro" data-t="intro"></p>
+ </div>
+</header>
+<main class="wrap tools">
+ <div class="lbl" data-t="toolsLbl"></div>
+ <div class="grid">
+  <a class="tool" href="stakeholder-map/">
+   <h2>Stakeholder Map</h2>
+   <p data-t="smText"></p>
+   <span data-t="open"></span>
+  </a>
+  <div class="soon" data-t="soon"></div>
+ </div>
+</main>
+<footer class="wrap foot">
+ <p data-t="privacy"></p>
+ <p>Workbench · Svenja Gaab</p>
+</footer>
+<script>
+{
+const TX={
+ de:{sub:'Methoden für Change, Projekte und Org Design zum Ausprobieren',intro:'Kleine Werkzeuge, mit denen du Methoden direkt anwendest. Kostenlos und ohne Anmeldung.',toolsLbl:'Werkzeuge',smText:'Wer kann dein Projekt bremsen oder voranbringen? Bringt Einfluss und Betroffenheit auf eine Map und macht daraus einen Maßnahmenplan.',open:'Öffnen →',soon:'Weitere Werkzeuge folgen.',privacy:'Deine Eingaben bleiben in deinem Browser. Es gibt keinen Server, der sie speichert.'},
+ en:{sub:'Hands-on tools for change, projects and org design',intro:'Small tools to put methods straight into practice. Free and without sign-up.',toolsLbl:'Tools',smText:'Who can slow your project down or move it forward? Maps influence and impact and turns them into an action plan.',open:'Open →',soon:'More tools are on the way.',privacy:'Your input stays in your browser. There is no server that stores it.'}};
+const K='sg-workbench-lang';let L;
+try{L=localStorage.getItem(K)}catch(e){}
+if(L!=='de'&&L!=='en')L=(navigator.language||'').toLowerCase().startsWith('de')?'de':'en';
+const $=i=>document.getElementById(i);
+function apply(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=TX[L][e.dataset.t]);$('lDe').setAttribute('aria-pressed',L==='de');$('lEn').setAttribute('aria-pressed',L==='en')}
+const set=l=>{L=l;try{localStorage.setItem(K,l)}catch(e){}apply()};
+$('lDe').addEventListener('click',()=>set('de'));$('lEn').addEventListener('click',()=>set('en'));
+apply();
+}
+</script>
+</body>
+</html>
