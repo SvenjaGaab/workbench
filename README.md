@@ -1,8 +1,6 @@
 # Workbench
 
 Hands-on tools for change, projects and org design.
-Methoden für Change, Projekte und Org Design zum Ausprobieren.
-
 Each tool is a single HTML page that runs in the browser. Input is stored only in the viewer's own browser (localStorage). There is no server and no tracking.
 
 ## Tools
