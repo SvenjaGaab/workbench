@@ -11,6 +11,7 @@ Each tool is a single HTML page that runs in the browser, in English and German.
 | Tool | Folder |
 | --- | --- |
 | Stakeholder Map | `stakeholder-map/` |
+| Timebox Timer | `timebox-timer/` |
 
 ## Sources
 
@@ -22,7 +23,7 @@ Code: MIT License, see `LICENSE`. Free to use, change and share, as long as the 
 
 Included third-party files:
 
-- Atkinson Hyperlegible Next and Mono fonts: SIL Open Font License 1.1, see `assets/fonts/`
+- Atkinson Hyperlegible Next and Mono fonts: SIL Open Font License 1.1, see `assets/fonts/` (copies in each tool folder)
 - jsPDF 2.5.1: MIT License, see `stakeholder-map/assets/vendor/`
 
 By Svenja Gaab.
