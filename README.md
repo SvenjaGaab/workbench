@@ -25,5 +25,6 @@ Included third-party files:
 
 - Atkinson Hyperlegible Next and Mono fonts: SIL Open Font License 1.1, see `assets/fonts/` (copies in each tool folder)
 - jsPDF 2.5.1: MIT License, see `stakeholder-map/assets/vendor/`
+- Timebox Timer gong: sound effect by Arunangshu Banerjee from Pixabay (https://pixabay.com/users/arunangshubanerjee-29054022/), used under the Pixabay Content License. The sound file is not covered by the MIT License.
 
 By Svenja Gaab.
