@@ -13,6 +13,6 @@ Each tool is a single HTML page that runs in the browser. Input is stored only i
 
 ## Sources
 
-Stakeholder Map: power-interest grid after Mendelow (1991); Ackermann, F. & Eden, C. (2011), Long Range Planning 44(3), 179-196, https://doi.org/10.1016/j.lrp.2010.08.001; Bryson, J. M. (2004), Public Management Review 6(1), 21-53, https://doi.org/10.1080/14719030410001675722
+Stakeholder Map: based on the power-interest grid by Mendelow (1981) and Ackermann & Eden (2011). Free article on it: Ackermann, Eden & McKiernan (2024), Stakeholders in strategy making, https://strathprints.strath.ac.uk/88429/1/Ackermann-etal-JSM-2024-Stakeholders-in-strategy-making.pdf
 
 By Svenja Gaab.
