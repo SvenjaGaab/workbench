@@ -6,8 +6,7 @@
 <title>Stakeholder Map</title>
 <meta name="claude:search" content="Interactive stakeholder map (influence and interest grid) for running stakeholder analyses, in English and German. Guided mode with questions per stakeholder or free mode with drag-and-drop cards. With action plan, several maps and export as image, PDF or backup, saved only in the viewer's own browser. Plain look in white, ink and ballpoint blue.">
 <meta name="description" content="Stakeholder Map: see who can slow your project down or move it forward. Part of Workbench by Svenja Gaab.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;800&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="assets/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141418);--ink:light-dark(#1b1b1f,#f1f1f3);--grau:light-dark(#555,#b4b4ba);--hell:light-dark(#f6f6f4,#1f1f25);--linie:light-dark(#d6d6d6,#3a3a42);--blau:light-dark(#1f3fbf,#9fb0ff);--kuli:#1f3fbf;--mark:#ffe14d;--sans:"Atkinson Hyperlegible Next",Arial,sans-serif;--mono:"Atkinson Hyperlegible Mono","Courier New",monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -672,7 +671,7 @@ $('bPng').addEventListener('click',async e=>{
  finally{b.disabled=false}
 });
 let jspdfP=null;
-const loadPdf=()=>jspdfP||(jspdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf.jsPDF);sc.onerror=()=>{jspdfP=null;rej()};document.head.appendChild(sc)}));
+const loadPdf=()=>jspdfP||(jspdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/vendor/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf.jsPDF);sc.onerror=()=>{jspdfP=null;rej()};document.head.appendChild(sc)}));
 $('bPdf').addEventListener('click',async e=>{
  const b=e.currentTarget,lab=b.firstElementChild,old=lab.textContent;b.disabled=true;lab.textContent=t('making');
  try{
