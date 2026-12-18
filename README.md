@@ -11,6 +11,7 @@ Each tool is a single HTML page that runs in the browser, in English and German.
 | Tool | Folder |
 | --- | --- |
 | Stakeholder Map | `stakeholder-map/` |
+| Roadmap | `roadmap/` |
 | Timebox Timer | `timebox-timer/` |
 
 ## Sources
@@ -24,7 +25,8 @@ Code: MIT License, see `LICENSE`. Free to use, change and share, as long as the 
 Included third-party files:
 
 - Atkinson Hyperlegible Next and Mono fonts: SIL Open Font License 1.1, see `assets/fonts/` (copies in each tool folder)
-- jsPDF 2.5.1: MIT License, see `stakeholder-map/assets/vendor/`
+- jsPDF 2.5.1: MIT License, see `stakeholder-map/assets/vendor/` and `roadmap/assets/vendor/`
+- PptxGenJS 4.0.1 (with bundled JSZip): MIT License, see `roadmap/assets/vendor/`
 - Timebox Timer gong: sound effect by Arunangshu Banerjee from Pixabay (https://pixabay.com/users/arunangshubanerjee-29054022/), used under the Pixabay Content License. The sound file is not covered by the MIT License.
 
 By Svenja Gaab.
