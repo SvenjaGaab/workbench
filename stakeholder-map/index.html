@@ -233,6 +233,12 @@ dialog{border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:
 dialog::backdrop{background:rgb(0 0 0 / .4)}
 dialog h2{font-size:25px;margin-bottom:8px}
 dialog textarea{min-height:160px;font:13px var(--mono)}
+.picks{display:grid;gap:6px;margin:12px 0 0;max-height:50vh;overflow:auto}
+.pick{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--linie);border-radius:6px;padding:8px 10px;cursor:pointer}
+.pick:has(input:checked){border-color:var(--blau)}
+.pick input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--kuli)}
+.pick b{display:block}
+.pick small{display:block;font:13px var(--mono);color:var(--grau)}
 </style>
 <footer class="foot">
  <p data-t="saveNote"></p>
@@ -249,7 +255,7 @@ dialog textarea{min-height:160px;font:13px var(--mono)}
 const TX={
 de:{
  intro:'Mach sichtbar, wer dein Projekt bremsen oder voranbringen kann. Daraus folgt, wen du eng einbindest, wen du informierst und wen du im Blick behältst.',
- pickMap:'Map wählen',newMap:'Neue Map',undo:'Rückgängig',export:'Export',exPng:'Als Bild (PNG)',exPngS:'Map zum Einfügen in Folien',exPdf:'Als PDF',exPdfS:'Map und Maßnahmenplan',exJson:'Als Sicherung (JSON)',exJsonS:'Zum späteren Laden',load:'Laden',delMap:'Map löschen',
+ pickMap:'Map wählen',newMap:'Neue Map',undo:'Rückgängig',export:'Export',exPng:'Als Bild (PNG)',exPngS:'Map zum Einfügen in Folien',exPdf:'Als PDF',exPdfS:'Map und Maßnahmenplan',exJson:'Als Sicherung (JSON)',exJsonS:'Alle Maps, zum späteren Laden',load:'Laden',delMap:'Map löschen',
  project:'Projekt',projectPh:'Worum geht es?',goal:'Ziel',goalPh:'Was soll am Ende anders sein?',
  axY:'Einfluss →',axX:'Betroffenheit und Interesse →',
  q_zuf:'Zufrieden halten',q_zufS:'viel Einfluss, wenig betroffen',q_eng:'Eng einbinden',q_engS:'viel Einfluss, stark betroffen',q_beo:'Beobachten',q_beoS:'wenig Einfluss, wenig betroffen',q_inf:'Informiert halten',q_infS:'wenig Einfluss, stark betroffen',
@@ -293,7 +299,7 @@ de:{
   ],
  delQ:n=>`Map „${n}“ löschen?`,delText:'Mit „Rückgängig“ holst du sie zurück, solange die Seite offen ist.',del:'Löschen',cancel:'Abbrechen',close:'Schließen',
  saveTitle:'Maps sichern',saveText:'Kopier den Text und speicher ihn als Datei, z. B. in deinem Drive. Über „Laden“ kommt er zurück.',copy:'Kopieren',copied:'Kopiert',selected:'Markiert, jetzt Strg+C',
- loadTitle:'Maps laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Maps kommen zu den vorhandenen dazu.',file:'Datei',pickFile:'Datei auswählen',noFile:'Noch keine gewählt',orText:'oder Text einfügen',loadErr:'Das sieht nicht nach gesicherten Maps aus. Am besten die JSON-Datei nehmen, die beim Export entstanden ist.',onlySample:'In der Sicherung steckt nur die unveränderte Beispiel-Map. Die ist schon da, also gibt es nichts zu laden.',loadedTitle:'Geladen',loaded:n=>n===1?'Eine Map ist dazugekommen und jetzt ausgewählt. Wechseln geht oben im Auswahlfeld.':`${n} Maps sind dazugekommen. Die letzte ist jetzt ausgewählt, die anderen findest du oben im Auswahlfeld.`,
+ loadTitle:'Maps laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Maps kommen zu den vorhandenen dazu.',file:'Datei',pickFile:'Datei auswählen',noFile:'Noch keine gewählt',orText:'oder Text einfügen',loadErr:'Das sieht nicht nach gesicherten Maps aus. Am besten die JSON-Datei nehmen, die beim Export entstanden ist.',onlySample:'In der Sicherung steckt nur die unveränderte Beispiel-Map. Die ist schon da, also gibt es nichts zu laden.',pickTitle:'Welche Maps laden?',pickText:n=>`In der Datei stecken ${n} Maps. Eine Sicherung enthält immer alle Maps, die beim Export im Browser waren. Maps, die du schon hast, sind nicht angehakt.`,cardsN:n=>n===1?'1 Kärtchen':`${n} Kärtchen`,already:'hast du schon',allDup:'Alle Maps aus der Datei hast du schon. Hak eine an, wenn du trotzdem eine Kopie willst.',pickLoad:'Ausgewählte laden',pickNone:'Hak mindestens eine Map an.',loadedTitle:'Geladen',loaded:n=>n===1?'Eine Map ist dazugekommen und jetzt ausgewählt. Wechseln geht oben im Auswahlfeld.':`${n} Maps sind dazugekommen. Die letzte ist jetzt ausgewählt, die anderen findest du oben im Auswahlfeld.`,
  imgTitle:'Bild speichern',imgText:'Direktes Herunterladen klappt hier nicht. Rechtsklick auf das Bild und „Bild speichern unter“, am Handy lange drücken.',imgAlt:'Stakeholder Map als Bild',
  pdfNoTitle:'PDF geht hier gerade nicht',pdfNoText:'In dieser Ansicht ist Herunterladen nicht möglich. Nimm stattdessen „Als Bild“.',
  pdfErrTitle:'PDF hat nicht geklappt',pdfErrText:'Die PDF-Bibliothek konnte nicht geladen werden. Versuch es gleich noch mal oder nimm „Als Bild“.',making:'Erstelle PDF …',
@@ -301,7 +307,7 @@ de:{
 },
 en:{
  intro:'Make visible who can slow your project down or move it forward. Then decide who to involve closely, who to keep informed and who to keep an eye on.',
- pickMap:'Choose map',newMap:'New map',undo:'Undo',export:'Export',exPng:'As image (PNG)',exPngS:'Map for your slides',exPdf:'As PDF',exPdfS:'Map and action plan',exJson:'As backup (JSON)',exJsonS:'To load again later',load:'Load',delMap:'Delete map',
+ pickMap:'Choose map',newMap:'New map',undo:'Undo',export:'Export',exPng:'As image (PNG)',exPngS:'Map for your slides',exPdf:'As PDF',exPdfS:'Map and action plan',exJson:'As backup (JSON)',exJsonS:'All maps, to load again later',load:'Load',delMap:'Delete map',
  project:'Project',projectPh:'What is it about?',goal:'Goal',goalPh:'What should be different in the end?',
  axY:'Influence →',axX:'Impact and interest →',
  q_zuf:'Keep satisfied',q_zufS:'high influence, little impact',q_eng:'Manage closely',q_engS:'high influence, strongly affected',q_beo:'Monitor',q_beoS:'low influence, little impact',q_inf:'Keep informed',q_infS:'low influence, strongly affected',
@@ -345,7 +351,7 @@ en:{
   ],
  delQ:n=>`Delete map “${n}”?`,delText:'“Undo” brings it back as long as the page is open.',del:'Delete',cancel:'Cancel',close:'Close',
  saveTitle:'Back up maps',saveText:'Copy the text and save it as a file, e.g. in your cloud drive. “Load” brings it back.',copy:'Copy',copied:'Copied',selected:'Selected, now press Ctrl+C',
- loadTitle:'Load maps',loadText:'Choose a file or paste a saved text. The maps are added to the ones you already have.',file:'File',pickFile:'Choose file',noFile:'None chosen yet',orText:'or paste text',loadErr:'This doesn’t look like saved maps. Best use the JSON file the export created.',onlySample:'This backup only holds the unchanged example map. You already have that one, so there is nothing to load.',loadedTitle:'Loaded',loaded:n=>n===1?'One map was added and is now selected. Switch maps in the dropdown at the top.':`${n} maps were added. The last one is now selected, find the others in the dropdown at the top.`,
+ loadTitle:'Load maps',loadText:'Choose a file or paste a saved text. The maps are added to the ones you already have.',file:'File',pickFile:'Choose file',noFile:'None chosen yet',orText:'or paste text',loadErr:'This doesn’t look like saved maps. Best use the JSON file the export created.',onlySample:'This backup only holds the unchanged example map. You already have that one, so there is nothing to load.',pickTitle:'Which maps to load?',pickText:n=>`This file holds ${n} maps. A backup always contains every map that was in the browser at export. Maps you already have are not ticked.`,cardsN:n=>n===1?'1 card':`${n} cards`,already:'you already have this',allDup:'You already have all maps from this file. Tick one if you still want a copy.',pickLoad:'Load selected',pickNone:'Tick at least one map.',loadedTitle:'Loaded',loaded:n=>n===1?'One map was added and is now selected. Switch maps in the dropdown at the top.':`${n} maps were added. The last one is now selected, find the others in the dropdown at the top.`,
  imgTitle:'Save image',imgText:'Direct download doesn’t work here. Right-click the image and choose “Save image as”, on a phone press and hold.',imgAlt:'Stakeholder map as an image',
  pdfNoTitle:'PDF isn’t available here',pdfNoText:'Downloads don’t work in this view. Use “As image” instead.',
  pdfErrTitle:'The PDF didn’t work',pdfErrText:'The PDF library couldn’t be loaded. Try again in a moment or use “As image”.',making:'Creating PDF …',
@@ -733,17 +739,31 @@ function parseBackup(txt){
 }
 function importText(txt){
  $('dErr').textContent='';
- try{
-  const o=parseBackup(txt);const all=Array.isArray(o.maps)?o.maps:(Array.isArray(o.items)?[o]:null);
-  if(!all)throw 0;
-  /* Unveränderte Beispiel-Maps nicht doppelt holen, das Beispiel ist schon da */
-  const maps=all.filter(m=>m&&!m.sample);
-  if(!maps.length){$('dErr').textContent=t('onlySample');return}
-  snap();
-  maps.forEach(m=>S.maps.push({id:uid(),projekt:String(m.projekt||''),ziel:String(m.ziel||''),...([1,2,3,4].includes(m.step)?{step:m.step}:{}),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(Number.isFinite(+i.x)?+i.x:50),y:clamp(Number.isFinite(+i.y)?+i.y:50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||''),...(i.unplaced?{unplaced:true}:{})}))}));
-  S.cur=S.maps.length-1;sel=null;save();
-  openDlg(`<h2>${t('loadedTitle')}</h2><p>${t('loaded')(maps.length)}</p><div class="row">${closeBtn()}</div>`);
- }catch(e){$('dErr').textContent=t('loadErr')}
+ let all;
+ try{const o=parseBackup(txt);all=Array.isArray(o.maps)?o.maps:(Array.isArray(o.items)?[o]:null);if(!all)throw 0}
+ catch(e){$('dErr').textContent=t('loadErr');return}
+ /* Unveränderte Beispiel-Maps nicht doppelt holen, das Beispiel ist schon da */
+ const maps=all.filter(m=>m&&typeof m==='object'&&!m.sample);
+ if(!maps.length){$('dErr').textContent=t('onlySample');return}
+ PEND=maps.map(m=>({m,dup:isDup(m)}));
+ if(PEND.length===1&&!PEND[0].dup){doImport([0]);return}
+ const allDup=PEND.every(p=>p.dup);
+ openDlg(`<h2>${t('pickTitle')}</h2><p>${t('pickText')(PEND.length)}</p>${allDup?`<p class="hint">${t('allDup')}</p>`:''}
+ <div class="picks">${PEND.map((p,i)=>`<label class="pick"><input type="checkbox" value="${i}"${p.dup?'':' checked'}><span><b>${esc(String(p.m.projekt||'').trim()||t('untitled'))}</b><small>${t('cardsN')((p.m.items||[]).length)}${p.dup?' · '+t('already'):''}</small></span></label>`).join('')}</div>
+ <p class="hint" id="dErr"></p><div class="row"><button class="btn pri" id="dPick">${t('pickLoad')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`);
+}
+/* Schon vorhanden? Gleiche ID oder gleiches Projekt mit denselben Kärtchen */
+let PEND=[];
+const sig=m=>String(m.projekt||'').trim()+'|'+(Array.isArray(m.items)?m.items:[]).map(i=>String(i&&i.name||'').trim()).sort().join('|');
+const isDup=m=>S.maps.some(x=>(m.id&&x.id===m.id)||sig(x)===sig(m));
+function doImport(idx){
+ snap();
+ idx.forEach(k=>{const m=PEND[k].m;
+  const id=typeof m.id==='string'&&m.id&&!S.maps.some(x=>x.id===m.id)?m.id:uid();
+  S.maps.push({id,projekt:String(m.projekt||''),ziel:String(m.ziel||''),...([1,2,3,4].includes(m.step)?{step:m.step}:{}),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(Number.isFinite(+i.x)?+i.x:50),y:clamp(Number.isFinite(+i.y)?+i.y:50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||''),...(i.unplaced?{unplaced:true}:{})}))});
+ });
+ S.cur=S.maps.length-1;sel=null;W={step:0,a:{}};save();
+ openDlg(`<h2>${t('loadedTitle')}</h2><p>${t('loaded')(idx.length)}</p><div class="row">${closeBtn()}</div>`);
 }
 dlg.addEventListener('change',async e=>{
  if(e.target.id!=='dFile')return;
@@ -756,6 +776,7 @@ dlg.addEventListener('click',async e=>{
  const id=e.target.id;
  if(id==='dDel'){snap();S.maps.splice(S.cur,1);if(!S.maps.length)S.maps.push(blank());S.cur=0;sel=null;save();dlg.close()}
  if(id==='dCopy'){try{await navigator.clipboard.writeText($('dTxt').value);e.target.textContent=t('copied')}catch(err){$('dTxt').select();e.target.textContent=t('selected')}}
+ if(id==='dPick'){const idx=[...$('dlgBody').querySelectorAll('.pick input:checked')].map(c=>+c.value);if(!idx.length){$('dErr').textContent=t('pickNone');return}doImport(idx)}
  if(id==='dLoad'){if(!$('dIn').value.trim()){$('dIn').focus();return}importText($('dIn').value)}
 });
 
