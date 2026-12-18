@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADKAR Check</title>
+<meta name="claude:search" content="ADKAR check for change projects, in English and German. Rate each affected group on Awareness, Desire, Knowledge, Ability and Reinforcement from 1 to 5, see the bottleneck per group in a grid and get matching measures. Import groups from the stakeholder map, export as image, PDF or backup, saved only in the viewer's own browser. Plain look in white, ink and ballpoint blue.">
+<meta name="description" content="ADKAR Check: find where change gets stuck for each group. Part of Workbench by Svenja Gaab.">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141418);--ink:light-dark(#1b1b1f,#f1f1f3);--grau:light-dark(#555,#b4b4ba);--hell:light-dark(#f6f6f4,#1f1f25);--linie:light-dark(#d6d6d6,#3a3a42);--blau:light-dark(#1f3fbf,#9fb0ff);--kuli:#1f3fbf;--mark:#ffe14d;--sans:"Atkinson Hyperlegible Next",Arial,sans-serif;--mono:"Atkinson Hyperlegible Mono","Courier New",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.lbl{font:14px/1.4 var(--mono);color:var(--blau)}
+.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;font-weight:800}
+.btn.pri{background:var(--kuli);border-color:var(--kuli);color:#fff}
+.btn.ghost{border-color:var(--linie);font-weight:400}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font-size:16px}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outline:none}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--kuli);color:#fff;padding:18px 0 18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px}
+.topbar a{color:#fff;font:14px var(--mono);text-decoration:none;opacity:.9}
+.topbar a:hover{text-decoration:underline}
+.lang{display:flex;border:2px solid #fff;border-radius:6px;overflow:hidden;margin-left:auto}
+.lang button{min-height:36px;min-width:44px;padding:4px 10px;border:0;background:transparent;color:#fff;font:14px var(--mono)}
+.lang button[aria-pressed=true]{background:#fff;color:var(--kuli);font-weight:800}
+.top h1{font-size:clamp(32px,5vw,49px);margin:8px 0 4px}
+.top p{margin:0;max-width:62ch;opacity:.92}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.tools select{width:auto;max-width:280px;background:#fff;color:#1b1b1f;border-color:#fff}
+.tools .btn{background:transparent;border-color:#fff;color:#fff}
+.tools .btn:disabled{opacity:.45;cursor:default}
+.dd{position:relative}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:260px;background:#fff;color:#1b1b1f;border:2px solid #1b1b1f;border-radius:6px;padding:6px;display:grid;gap:2px}
+.menu[hidden]{display:none}
+.menu button{min-height:44px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:4px;font-weight:800;color:#1b1b1f}
+.menu button:hover,.menu button:focus-visible{background:#f6f6f4}
+.menu small{display:block;font:13px var(--mono);color:#555;font-weight:400}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="topbar">
+   <a id="home" href="../" hidden>← Workbench</a>
+   <div class="lang" role="group" aria-label="Language / Sprache">
+    <button id="lDe" aria-pressed="false" lang="de">DE</button>
+    <button id="lEn" aria-pressed="false" lang="en">EN</button>
+   </div>
+  </div>
+  <h1>ADKAR Check</h1>
+  <p data-t="intro"></p>
+  <div class="tools">
+   <label class="sr" for="anSel" data-t="pick"></label>
+   <select id="anSel"></select>
+   <button class="btn" id="bNew" data-t="newAn"></button>
+   <button class="btn" id="bUndo" data-t="undo" disabled></button>
+   <div class="dd"><button class="btn" id="bMenu" aria-haspopup="true" aria-expanded="false"><span data-t="export"></span> ▾</button>
+    <div class="menu" id="menu" hidden>
+     <button id="bPng"><span data-t="exPng"></span><small data-t="exPngS"></small></button>
+     <button id="bPdf"><span data-t="exPdf"></span><small data-t="exPdfS"></small></button>
+     <button id="bExp"><span data-t="exJson"></span><small data-t="exJsonS"></small></button>
+    </div></div>
+   <button class="btn" id="bImp" data-t="load"></button>
+   <button class="btn" id="bDel" data-t="delAn"></button>
+  </div>
+ </div>
+</header>
+
+<style>
+.proj{border-bottom:1px solid var(--linie);padding:16px 0}
+.proj .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end}
+.proj label{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
+@media(max-width:820px){.proj .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="proj">
+ <div class="wrap">
+  <div><label for="fChange" data-t="change"></label><input type="text" id="fChange" data-tp="changePh"></div>
+  <div><label for="fGoal" data-t="goal"></label><input type="text" id="fGoal" data-tp="goalPh"></div>
+ </div>
+</section>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding:24px 20px 8px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}}
+.gridwrap{overflow-x:auto}
+table.g{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px;table-layout:fixed}
+.g th.grp{width:30%}
+.g th{font:14px var(--mono);color:var(--grau);font-weight:400;text-align:center;padding:4px 2px;vertical-align:bottom}
+.g th b{display:block;font:800 22px var(--sans);color:var(--ink)}
+.g th.grp{text-align:left}
+.g td{padding:0}
+.g td.name button{width:100%;min-height:56px;text-align:left;border:2px solid var(--linie);border-radius:6px;background:var(--bg);padding:6px 10px;font-weight:800;line-height:1.2}
+.g tr.sel td.name button{border-color:var(--blau);outline:2px solid var(--blau)}
+.cell{width:100%;min-height:56px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font:800 22px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cell small{font:11px var(--mono);font-weight:400;margin-top:3px}
+.cell.s4,.cell.s5{background:var(--kuli);border-color:var(--kuli);color:#fff}
+.cell.s3{background:var(--hell)}
+.cell.empty{color:var(--grau);font-weight:400}
+.cell.bn{background:var(--mark);border-color:#1b1b1f;color:#1b1b1f}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:14px}
+.legend i{display:inline-block;width:18px;height:14px;border:2px solid var(--linie);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.hint{font-size:15px;color:var(--grau);margin:8px 0 0}
+.sample{font:14px var(--mono);color:var(--grau);margin:10px 0 0}
+.empty-g{border:2px dashed var(--linie);border-radius:6px;padding:20px;color:var(--grau)}
+</style>
+<main class="work">
+ <div>
+  <div class="gridwrap" id="gridwrap"></div>
+  <div class="legend">
+   <span><i style="background:var(--kuli);border-color:var(--kuli)"></i><span data-t="lgGood"></span></span>
+   <span><i style="background:var(--hell)"></i><span data-t="lgMid"></span></span>
+   <span><i></i><span data-t="lgLow"></span></span>
+   <span><i style="background:var(--mark);border-color:#1b1b1f"></i><span data-t="lgBn"></span></span>
+  </div>
+  <p class="sample" id="sampleNote" data-t="sampleNote" hidden></p>
+  <div class="add"><input type="text" id="fAdd" data-tp="addPh" aria-label="Group"><button class="btn pri" id="bAdd" data-t="add"></button></div>
+  <div class="row"><button class="btn ghost" id="bFromMap" data-t="fromMap"></button></div>
+  <p class="hint" id="mapMsg" aria-live="polite"></p>
+ </div>
+
+<style>
+#side{display:flex;flex-direction:column;gap:20px}
+.panel{border:2px solid var(--ink);border-radius:6px;padding:18px}
+.panel h2{font-size:25px;margin:4px 0 10px}
+.stage{border-top:1px solid var(--linie);padding:12px 0}
+.stage:first-of-type{border-top:0}
+.stage h3{font-size:18px}
+.stage h3 span{font:14px var(--mono);font-weight:400;color:var(--grau);margin-left:6px}
+.stage p{margin:4px 0 8px;font-size:15px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{min-height:44px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font-weight:800}
+.scale button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;gap:12px;font:12px var(--mono);color:var(--grau);margin-top:4px}
+.ends span:last-child{text-align:right}
+.res{background:var(--hell);border-radius:6px;padding:12px 14px;margin:6px 0 12px}
+.res b{color:var(--blau)}
+.field{margin-top:10px}
+.field label{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
+</style>
+ <aside id="side"></aside>
+</main>
+
+<style>
+.plan{max-width:1240px;margin:0 auto;padding:28px 20px 12px}
+.plan h2{font-size:clamp(25px,3.4vw,39px);margin:4px 0 6px}
+.plan p{margin:0 0 14px;color:var(--grau);max-width:70ch}
+.bars{display:grid;gap:8px;max-width:760px;margin:0 0 26px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:22px;background:var(--hell);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--kuli)}
+.bar.top .tr i{background:var(--mark);box-shadow:inset 0 0 0 2px #1b1b1f}
+.bar b{font-variant-numeric:tabular-nums}
+table.m{width:100%;border-collapse:collapse;font-size:16px}
+.m th{text-align:left;font:14px var(--mono);color:var(--grau);font-weight:400;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.m td{border-bottom:1px solid var(--linie);padding:10px 10px 10px 0;vertical-align:top}
+.m td.n{font-weight:800}
+.m td.b{color:var(--blau);font-weight:800}
+@media(max-width:600px){table.m{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:12px var(--mono);color:var(--grau)}.stack td:empty{display:none}}
+</style>
+<section class="plan">
+ <div class="lbl" data-t="planLbl"></div>
+ <h2 data-t="planTitle"></h2>
+ <p data-t="planIntro"></p>
+ <div class="bars" id="bars"></div>
+ <table class="m stack"><thead><tr><th data-t="colGroup"></th><th data-t="colBn"></th><th data-t="colMeasure"></th><th data-t="colNote"></th></tr></thead><tbody id="planBody"></tbody></table>
+</section>
+
+<style>
+.foot{max-width:1240px;margin:0 auto;padding:20px 20px 40px;font:14px/1.5 var(--mono);color:var(--grau)}
+.foot a{color:var(--blau)}
+dialog{border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);max-width:560px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgb(0 0 0 / .4)}
+dialog h2{font-size:25px;margin-bottom:8px}
+dialog textarea{min-height:160px;font:13px var(--mono)}
+</style>
+<footer class="foot">
+ <p data-t="saveNote"></p>
+ <p><span data-t="basis"></span> <a href="https://www.prosci.com/methodology/adkar" data-t="basisLink"></a></p>
+ <p data-t="tm"></p>
+ <p>Workbench · Svenja Gaab</p>
+</footer>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+/* ---------- Texte DE / EN ---------- */
+const STG=['a','d','k','ab','r'];
+const LET={a:'A',d:'D',k:'K',ab:'A',r:'R'};
+const TX={
+de:{
+ intro:'Finde heraus, wo eine Veränderung für jede Gruppe hängt. Wer schon weiß, warum, aber noch nicht will, braucht etwas anderes als eine Schulung.',
+ pick:'Analyse wählen',newAn:'Neue Analyse',undo:'Rückgängig',export:'Export',exPng:'Als Bild (PNG)',exPngS:'Raster zum Einfügen in Folien',exPdf:'Als PDF',exPdfS:'Raster und Maßnahmen',exJson:'Als Sicherung (JSON)',exJsonS:'Zum späteren Laden',load:'Laden',delAn:'Analyse löschen',
+ change:'Veränderung',changePh:'Was ändert sich?',goal:'Ziel',goalPh:'Woran merkt ihr, dass es geklappt hat?',
+ st:{a:['Awareness','Bewusstsein'],d:['Desire','Wille'],k:['Knowledge','Wissen'],ab:['Ability','Können'],r:['Reinforcement','Verankerung']},
+ q:{a:'Weiß die Gruppe, warum sich etwas ändert?',d:'Will die Gruppe die Veränderung mittragen?',k:'Weiß die Gruppe, wie es künftig geht?',ab:'Kann die Gruppe das Neue im Alltag umsetzen?',r:'Hält das Neue, auch wenn niemand hinschaut?'},
+ lo:{a:'Keine Ahnung, warum',d:'Lehnt ab',k:'Weiß nicht, was sich ändert',ab:'Scheitert an der Praxis',r:'Fällt schnell zurück'},
+ hi:{a:'Kann das Warum selbst erklären',d:'Treibt selbst voran',k:'Kennt die neuen Abläufe genau',ab:'Macht es sicher und routiniert',r:'Ist fest verankert'},
+ ms:{a:'Erklären, warum sich etwas ändert und was passiert, wenn alles bleibt, wie es ist. Am besten durch jemanden, dem die Gruppe zuhört, meist die direkte Führungskraft.',
+  d:'Sorgen erfragen und ernst nehmen. Konkret machen, was die Veränderung für genau diese Gruppe bringt, und sie an Entscheidungen beteiligen.',
+  k:'Schulungen, Anleitungen und Beispiele, nah am echten Arbeitsalltag. Erst wenn die Gruppe will, lohnt sich das wirklich.',
+  ab:'Üben lassen und im Alltag Zeit und Unterstützung geben, z. B. Coaching am Arbeitsplatz. Hindernisse wie fehlende Tools oder Zeit aus dem Weg räumen.',
+  r:'Erfolge sichtbar machen und Rückfälle in alte Routinen ansprechen. Anreize, Ziele und Prozesse auf das Neue ausrichten.'},
+ lgGood:'4 bis 5: läuft',lgMid:'3: wackelt',lgLow:'1 bis 2: hakt',lgBn:'Engpass',
+ sampleNote:'Beispiel-Analyse mit erfundenem Projekt und erfundenen Bewertungen. Leg über „Neue Analyse“ deine eigene an.',
+ addPh:'Gruppe, z. B. Teamleads Marketing',add:'Gruppe anlegen',fromMap:'Gruppen aus der Stakeholder Map übernehmen',
+ noMap:'In diesem Browser gibt es noch keine Stakeholder Map. Leg dort zuerst Gruppen an.',mapNone:'Alle Gruppen aus der Stakeholder Map sind schon da.',mapAdded:n=>`${n} Gruppen übernommen.`,
+ group:'Gruppe',bnIs:'Engpass:',bnNone:'Kein Engpass: Alle Stufen stehen bei 4 oder 5.',bnOpen:'Noch nicht fertig bewertet.',open:'offen',
+ groupName:'Gruppe',note:'Notiz',done:'Fertig',delGroup:'Gruppe löschen',
+ sideEmpty:'Klick auf eine Gruppe im Raster, um sie zu bewerten.',sideHow:'So geht es',
+ how:['Lege die Gruppen an, die von der Veränderung betroffen sind.','Bewerte jede Stufe von 1 bis 5. Ein Bauchgefühl reicht, Hauptsache ehrlich.','Die erste Stufe mit 3 oder weniger ist der Engpass. Dort setzt du an, weil die späteren Stufen auf den früheren aufbauen.'],
+ planLbl:'Maßnahmen',planTitle:'Wo hakt es, und was hilft?',planIntro:'Pro Gruppe der Engpass und ein Vorschlag, wo du ansetzen kannst. Die Vorschläge sind ein Startpunkt, kein Rezept.',
+ barsTitle:'Engpässe über alle Gruppen',colGroup:'Gruppe',colBn:'Engpass',colMeasure:'Ansatzpunkt',colNote:'Notiz',noGroups:'Noch keine Gruppen.',noBn:'kein Engpass',
+ saveNote:'Gespeichert wird nur in diesem Browser auf diesem Gerät. Browserdaten löschen löscht auch die Analysen. Deshalb vor Ende der Sitzung über „Export“ als Sicherung speichern.',
+ basis:'Grundlage: ADKAR-Modell nach Hiatt (2006). In der Praxis weit verbreitet, wissenschaftlich aber wenig untersucht.',basisLink:'Mehr zum Modell bei Prosci',
+ tm:'ADKAR® ist eine eingetragene Marke von Prosci, Inc. Dieses Werkzeug ist unabhängig und nicht mit Prosci verbunden.',
+ untitled:'Ohne Titel',
+ delQ:n=>`Analyse „${n}“ löschen?`,delText:'Mit „Rückgängig“ holst du sie zurück, solange die Seite offen ist.',del:'Löschen',cancel:'Abbrechen',close:'Schließen',
+ saveTitle:'Analysen sichern',saveText:'Kopier den Text und speicher ihn als Datei. Über „Laden“ kommt er zurück.',copy:'Kopieren',copied:'Kopiert',selected:'Markiert, jetzt Strg+C',
+ loadTitle:'Analysen laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Analysen kommen zu den vorhandenen dazu.',file:'Datei',orText:'oder Text',loadErr:'Das sieht nicht nach gesicherten Analysen aus.',
+ imgTitle:'Bild speichern',imgText:'Direktes Herunterladen klappt hier nicht. Rechtsklick auf das Bild und „Bild speichern unter“, am Handy lange drücken.',imgAlt:'ADKAR-Raster als Bild',
+ pdfNoTitle:'PDF geht hier gerade nicht',pdfNoText:'In dieser Ansicht ist Herunterladen nicht möglich. Nimm stattdessen „Als Bild“.',
+ pdfErrTitle:'PDF hat nicht geklappt',pdfErrText:'Die PDF-Bibliothek konnte nicht geladen werden. Versuch es gleich noch mal oder nimm „Als Bild“.',making:'Erstelle PDF …',
+ cGoal:'Ziel: ',cAsOf:'Stand ',cSample:' · Beispiel mit erfundenen Angaben',cBasis:' · Grundlage: ADKAR-Modell nach Hiatt (2006). ADKAR® ist eine Marke von Prosci, Inc.',locale:'de-DE'
+},
+en:{
+ intro:'Find out where a change gets stuck for each group. A group that knows why but doesn’t want to yet needs something other than training.',
+ pick:'Choose analysis',newAn:'New analysis',undo:'Undo',export:'Export',exPng:'As image (PNG)',exPngS:'Grid for your slides',exPdf:'As PDF',exPdfS:'Grid and measures',exJson:'As backup (JSON)',exJsonS:'To load again later',load:'Load',delAn:'Delete analysis',
+ change:'Change',changePh:'What is changing?',goal:'Goal',goalPh:'How will you know it worked?',
+ st:{a:['Awareness','of the need'],d:['Desire','to support it'],k:['Knowledge','of how'],ab:['Ability','to do it'],r:['Reinforcement','to make it stick']},
+ q:{a:'Does the group know why something is changing?',d:'Does the group want to support the change?',k:'Does the group know how things will work?',ab:'Can the group put the new way into practice?',r:'Does the new way hold when nobody is watching?'},
+ lo:{a:'No idea why',d:'Rejects it',k:'Doesn’t know what changes',ab:'Struggles in practice',r:'Falls back quickly'},
+ hi:{a:'Can explain the why themselves',d:'Drives it themselves',k:'Knows the new process well',ab:'Does it confidently',r:'Firmly embedded'},
+ ms:{a:'Explain why things are changing and what happens if everything stays the same. Ideally through someone the group listens to, usually their direct manager.',
+  d:'Ask about concerns and take them seriously. Make it concrete what the change brings for this very group, and involve them in decisions.',
+  k:'Training, guides and examples close to real day-to-day work. It only really pays off once the group wants the change.',
+  ab:'Let them practise and give time and support in daily work, e.g. on-the-job coaching. Remove obstacles such as missing tools or time.',
+  r:'Make successes visible and address slips back into old routines. Align incentives, goals and processes with the new way.'},
+ lgGood:'4 to 5: on track',lgMid:'3: shaky',lgLow:'1 to 2: stuck',lgBn:'Bottleneck',
+ sampleNote:'Example analysis with a made-up project and made-up ratings. Use “New analysis” to create your own.',
+ addPh:'Group, e.g. Marketing team leads',add:'Add group',fromMap:'Take groups from the stakeholder map',
+ noMap:'There is no stakeholder map in this browser yet. Add groups there first.',mapNone:'All groups from the stakeholder map are already here.',mapAdded:n=>`${n} groups added.`,
+ group:'Group',bnIs:'Bottleneck:',bnNone:'No bottleneck: all stages are at 4 or 5.',bnOpen:'Not fully rated yet.',open:'open',
+ groupName:'Group',note:'Note',done:'Done',delGroup:'Delete group',
+ sideEmpty:'Click a group in the grid to rate it.',sideHow:'How it works',
+ how:['Add the groups affected by the change.','Rate each stage from 1 to 5. A gut feeling is enough, as long as it’s honest.','The first stage at 3 or lower is the bottleneck. Start there, because the later stages build on the earlier ones.'],
+ planLbl:'Measures',planTitle:'Where is it stuck, and what helps?',planIntro:'The bottleneck for each group and a suggestion where to start. The suggestions are a starting point, not a recipe.',
+ barsTitle:'Bottlenecks across all groups',colGroup:'Group',colBn:'Bottleneck',colMeasure:'Where to start',colNote:'Note',noGroups:'No groups yet.',noBn:'no bottleneck',
+ saveNote:'Everything is saved only in this browser on this device. Clearing browser data also deletes the analyses. So save a backup via “Export” before you end your session.',
+ basis:'Based on the ADKAR model by Hiatt (2006). Widely used in practice, but little researched.',basisLink:'More about the model at Prosci',
+ tm:'ADKAR® is a registered trademark of Prosci, Inc. This tool is independent and not affiliated with Prosci.',
+ untitled:'Untitled',
+ delQ:n=>`Delete analysis “${n}”?`,delText:'“Undo” brings it back as long as the page is open.',del:'Delete',cancel:'Cancel',close:'Close',
+ saveTitle:'Back up analyses',saveText:'Copy the text and save it as a file. “Load” brings it back.',copy:'Copy',copied:'Copied',selected:'Selected, now press Ctrl+C',
+ loadTitle:'Load analyses',loadText:'Choose a file or paste a saved text. The analyses are added to the ones you already have.',file:'File',orText:'or text',loadErr:'This doesn’t look like saved analyses.',
+ imgTitle:'Save image',imgText:'Direct download doesn’t work here. Right-click the image and choose “Save image as”, on a phone press and hold.',imgAlt:'ADKAR grid as an image',
+ pdfNoTitle:'PDF isn’t available here',pdfNoText:'Downloads don’t work in this view. Use “As image” instead.',
+ pdfErrTitle:'The PDF didn’t work',pdfErrText:'The PDF library couldn’t be loaded. Try again in a moment or use “As image”.',making:'Creating PDF …',
+ cGoal:'Goal: ',cAsOf:'As of ',cSample:' · Example with made-up data',cBasis:' · Based on the ADKAR model by Hiatt (2006). ADKAR® is a trademark of Prosci, Inc.',locale:'en-GB'
+}};
+const LKEY='sg-workbench-lang',KEY='sg-adkar-v1',SMKEY='sg-stakeholder-maps-v1';
+let LANG;try{LANG=localStorage.getItem(LKEY)}catch(e){}
+if(LANG!=='de'&&LANG!=='en')LANG=(navigator.language||'').toLowerCase().startsWith('de')?'de':'en';
+const t=k=>TX[LANG][k];
+const IN_CLAUDE=!!window.claude;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const stName=k=>t('st')[k][0];
+
+/* Engpass: erste Stufe mit 3 oder weniger; eine unbewertete Stufe davor heißt „noch offen“ */
+const bottleneck=g=>{for(const k of STG){const v=g.s[k];if(v==null)return{open:true,k};if(v<=3)return{k}}return null};
+
+const EX={
+ de:{change:'Beispiel: Marketing und Sales werden Commercial',goal:'Commercial arbeitet als ein Bereich mit gemeinsamen Zielen.',groups:[
+  ['Teamleads Marketing','Haben das Warum verstanden, sehen aber vor allem Verluste.'],['Teamleads Sales',''],['Mitarbeitende Marketing','Viele Gerüchte, wenig Infos.'],['Mitarbeitende Sales',''],['HRBP','']]},
+ en:{change:'Example: Marketing and Sales become Commercial',goal:'Commercial works as one unit with shared goals.',groups:[
+  ['Marketing team leads','Understand the why, but mostly see what they lose.'],['Sales team leads',''],['Marketing employees','Lots of rumours, little information.'],['Sales employees',''],['HR business partner','']]}};
+const EXS=[[4,2,2,1,1],[5,4,3,2,1],[2,2,1,1,1],[3,4,2,2,2],[5,5,4,4,3]];
+const example=()=>{const e=EX[LANG];return{id:uid(),sample:1,lang:LANG,change:e.change,goal:e.goal,groups:e.groups.map(([name,note],i)=>({id:uid(),name,note,s:Object.fromEntries(STG.map((k,j)=>[k,EXS[i][j]]))}))}};
+const blank=()=>({id:uid(),change:'',goal:'',groups:[]});
+const emptyS=()=>Object.fromEntries(STG.map(k=>[k,null]));
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.list)||!S.list.length)S={list:[example()],cur:0};
+const fixSamples=()=>{S.list=S.list.map(a=>a.sample&&a.lang!==LANG?example():a)};
+fixSamples();
+if(S.cur>=S.list.length)S.cur=0;
+const A=()=>S.list[S.cur];
+let sel=null,undo=[];
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();$('bUndo').disabled=false};
+const touch=()=>{delete A().sample};
+const save=()=>{store();render()};
+
+/* ---------- Sprache ---------- */
+function applyStatic(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+ document.querySelectorAll('[data-tp]').forEach(el=>{el.placeholder=t(el.dataset.tp)});
+ $('lDe').setAttribute('aria-pressed',LANG==='de');$('lEn').setAttribute('aria-pressed',LANG==='en');
+}
+function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem(LKEY,l)}catch(e){}fixSamples();store();applyStatic();$('mapMsg').textContent='';render()}
+$('lDe').addEventListener('click',()=>setLang('de'));$('lEn').addEventListener('click',()=>setLang('en'));
+if(!IN_CLAUDE&&/^https?:/.test(location.protocol))$('home').hidden=false;
+
+/* ---------- Darstellung ---------- */
+function renderTop(){
+ $('anSel').innerHTML=S.list.map((a,i)=>`<option value="${i}"${i===S.cur?' selected':''}>${esc(a.change||t('untitled'))}</option>`).join('');
+ if(document.activeElement!==$('fChange'))$('fChange').value=A().change;
+ if(document.activeElement!==$('fGoal'))$('fGoal').value=A().goal;
+ $('sampleNote').hidden=!A().sample;
+}
+function renderGrid(){
+ const gs=A().groups;
+ if(!gs.length){$('gridwrap').innerHTML=`<div class="empty-g">${t('noGroups')}</div>`;return}
+ $('gridwrap').innerHTML=`<table class="g"><thead><tr><th class="grp">${t('group')}</th>${STG.map(k=>`<th><b>${LET[k]}</b>${stName(k)}</th>`).join('')}</tr></thead><tbody>${gs.map(g=>{const bn=bottleneck(g);return `<tr class="${g.id===sel?'sel':''}"><td class="name"><button data-g="${esc(g.id)}">${esc(g.name)}</button></td>${STG.map(k=>{const v=g.s[k],isBn=bn&&!bn.open&&bn.k===k;return `<td><button class="cell ${v==null?'empty':'s'+v}${isBn?' bn':''}" data-g="${esc(g.id)}" data-k="${k}" aria-label="${esc(g.name)}, ${stName(k)}: ${v??t('open')}${isBn?', '+t('lgBn'):''}">${v??'·'}${isBn?`<small>${t('lgBn')}</small>`:''}</button></td>`}).join('')}</tr>`}).join('')}</tbody></table>`;
+}
+function renderSide(){
+ const g=A().groups.find(x=>x.id===sel);
+ if(!g){$('side').innerHTML=`<div class="panel"><div class="lbl">${t('sideHow')}</div><ol style="margin:8px 0 0;padding-left:1.2em">${t('how').map(h=>`<li style="margin-bottom:6px">${h}</li>`).join('')}</ol><p class="hint">${t('sideEmpty')}</p></div>`;return}
+ const bn=bottleneck(g);
+ const res=!bn?t('bnNone'):bn.open?t('bnOpen'):`${t('bnIs')} <b>${stName(bn.k)}</b>. ${t('ms')[bn.k]}`;
+ $('side').innerHTML=`<div class="panel" id="ed"><div class="lbl">${t('group')}</div><h2>${esc(g.name)}</h2><div class="res">${res}</div>
+ ${STG.map(k=>`<div class="stage"><h3>${stName(k)}<span>${t('st')[k][1]}</span></h3><p>${t('q')[k]}</p><div class="scale" role="group" aria-label="${stName(k)}">${[1,2,3,4,5].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${g.s[k]===v}">${v}</button>`).join('')}</div><div class="ends"><span>1: ${t('lo')[k]}</span><span>5: ${t('hi')[k]}</span></div></div>`).join('')}
+ <div class="field"><label for="eName">${t('groupName')}</label><input type="text" id="eName" value="${esc(g.name)}"></div>
+ <div class="field"><label for="eNote">${t('note')}</label><textarea id="eNote" rows="2">${esc(g.note)}</textarea></div>
+ <div class="row"><button class="btn" id="eClose">${t('done')}</button><button class="btn ghost" id="eDel">${t('delGroup')}</button></div></div>`;
+}
+function renderPlan(){
+ const gs=A().groups,cnt=Object.fromEntries(STG.map(k=>[k,0]));let none=0;
+ gs.forEach(g=>{const b=bottleneck(g);if(b&&!b.open)cnt[b.k]++;else if(!b)none++});
+ const max=Math.max(1,...Object.values(cnt)),topV=Math.max(...Object.values(cnt));
+ $('bars').innerHTML=gs.length?`<div class="lbl">${t('barsTitle')}</div>`+STG.map(k=>`<div class="bar${cnt[k]&&cnt[k]===topV?' top':''}"><span>${stName(k)}</span><div class="tr"><i style="width:${cnt[k]/max*100}%"></i></div><b>${cnt[k]}</b></div>`).join(''):'';
+ $('planBody').innerHTML=gs.length?[...gs].sort((a,b)=>{const ia=(bottleneck(a)&&!bottleneck(a).open)?STG.indexOf(bottleneck(a).k):9,ib=(bottleneck(b)&&!bottleneck(b).open)?STG.indexOf(bottleneck(b).k):9;return ia-ib}).map(g=>{const b=bottleneck(g);const bn=!b?t('noBn'):b.open?t('open'):stName(b.k);const ms=b&&!b.open?t('ms')[b.k]:'';return `<tr><td class="n">${esc(g.name)}</td><td class="b">${bn}</td><td>${ms}</td><td>${esc(g.note)}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--grau)">${t('noGroups')}</td></tr>`;
+}
+function render(){renderTop();renderGrid();renderSide();renderPlan()}
+
+/* ---------- Aktionen ---------- */
+$('gridwrap').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;sel=b.dataset.g;render();const k=b.dataset.k;const target=k?document.querySelector(`#ed .scale button[data-k="${k}"]`):null;(target||$('ed'))?.scrollIntoView({behavior:'smooth',block:'nearest'});target?.focus({preventScroll:true})});
+function addGroup(name){const g={id:uid(),name,note:'',s:emptyS()};A().groups.push(g);touch();return g}
+$('bAdd').addEventListener('click',()=>{const n=$('fAdd').value.trim();if(!n){$('fAdd').focus();return}snap();const g=addGroup(n);sel=g.id;$('fAdd').value='';save();$('fAdd').focus()});
+$('fAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bAdd').click()}});
+$('bFromMap').addEventListener('click',()=>{
+ let sm=null;try{sm=JSON.parse(localStorage.getItem(SMKEY))}catch(e){}
+ const m=sm&&Array.isArray(sm.maps)?sm.maps[sm.cur||0]:null;
+ if(!m||!m.items||!m.items.length){$('mapMsg').textContent=t('noMap');return}
+ const have=new Set(A().groups.map(g=>g.name.trim().toLowerCase()));
+ const neu=m.items.map(i=>String(i.name||'').trim()).filter(n=>n&&!have.has(n.toLowerCase()));
+ if(!neu.length){$('mapMsg').textContent=t('mapNone');return}
+ snap();neu.forEach(addGroup);save();$('mapMsg').textContent=t('mapAdded')(neu.length);
+});
+$('side').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const g=A().groups.find(x=>x.id===sel);if(!g)return;
+ if(b.dataset.v){snap();const k=b.dataset.k,v=+b.dataset.v;g.s[k]=g.s[k]===v?null:v;touch();save();document.querySelector(`#ed .scale button[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true});return}
+ if(b.id==='eClose'){sel=null;render();return}
+ if(b.id==='eDel'){snap();A().groups=A().groups.filter(x=>x.id!==sel);sel=null;touch();save()}
+});
+let typed=false;
+$('side').addEventListener('input',e=>{
+ const k={eName:'name',eNote:'note'}[e.target.id];if(!k)return;const g=A().groups.find(x=>x.id===sel);if(!g)return;
+ if(!typed){snap();typed=true}g[k]=e.target.value;touch();store();renderGrid();renderPlan();
+ if(k==='name'){const h=$('ed')?.querySelector('h2');if(h)h.textContent=e.target.value}
+});
+$('side').addEventListener('focusout',()=>{typed=false});
+
+$('anSel').addEventListener('change',e=>{S.cur=+e.target.value;sel=null;save()});
+$('bNew').addEventListener('click',()=>{snap();S.list.push(blank());S.cur=S.list.length-1;sel=null;save();$('fChange').focus()});
+$('fChange').addEventListener('input',e=>{A().change=e.target.value;touch();store();renderTop()});
+$('fGoal').addEventListener('input',e=>{A().goal=e.target.value;touch();store()});
+$('bUndo').addEventListener('click',doUndo);
+function doUndo(){const p=undo.pop();if(!p)return;S=JSON.parse(p);sel=null;$('bUndo').disabled=!undo.length;save()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
+
+/* Export-Menü */
+const menu=$('menu'),bMenu=$('bMenu');
+const setMenu=o=>{menu.hidden=!o;bMenu.setAttribute('aria-expanded',o)};
+bMenu.addEventListener('click',e=>{e.stopPropagation();setMenu(menu.hidden);if(!menu.hidden)menu.querySelector('button').focus()});
+menu.addEventListener('click',()=>setMenu(false));
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);bMenu.focus()}});
+
+/* Dialoge */
+const dlg=$('dlg');
+function openDlg(html){$('dlgBody').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+const closeBtn=()=>`<button class="btn ghost" data-close>${t('close')}</button>`;
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))dlg.close()});
+$('bDel').addEventListener('click',()=>openDlg(`<h2>${t('delQ')(esc(A().change||t('untitled')))}</h2><p>${t('delText')}</p><div class="row"><button class="btn pri" id="dDel">${t('del')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
+
+/* Herunterladen: in Claude über die Download-Funktion, sonst normal im Browser */
+let downloads=null;
+try{window.claude?.use?.('downloads')?.then(d=>downloads=d,()=>{})}catch(e){}
+async function deliver(blob,filename,fallback){
+ if(!IN_CLAUDE){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+ if(downloads){try{await downloads.save({filename,data:blob});return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.name||e.message)))return}}
+ fallback();
+}
+$('bExp').addEventListener('click',async()=>{
+ const data=JSON.stringify({app:'sg-adkar',version:1,list:S.list},null,1);
+ await deliver(new Blob([data],{type:'application/json'}),'adkar-'+new Date().toLocaleDateString('sv')+'.json',()=>{openDlg(`<h2>${t('saveTitle')}</h2><p>${t('saveText')}</p><textarea id="dTxt" readonly></textarea><div class="row"><button class="btn pri" id="dCopy">${t('copy')}</button>${closeBtn()}</div>`);$('dTxt').value=data});
+});
+$('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t('loadText')}</p><div class="field"><label for="dFile">${t('file')}</label><input type="file" id="dFile" accept=".json,application/json"></div><div class="field"><label for="dIn">${t('orText')}</label><textarea id="dIn"></textarea></div><p class="hint" id="dErr"></p><div class="row"><button class="btn pri" id="dLoad">${t('load')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
+const okV=v=>[1,2,3,4,5].includes(v)?v:null;
+function importText(txt){
+ try{const o=JSON.parse(txt);const list=Array.isArray(o.list)?o.list:(Array.isArray(o.groups)?[o]:null);if(!list)throw 0;snap();
+  list.forEach(a=>S.list.push({id:uid(),change:String(a.change||''),goal:String(a.goal||''),groups:(a.groups||[]).map(g=>({id:uid(),name:String(g.name||''),note:String(g.note||''),s:Object.fromEntries(STG.map(k=>[k,okV(g.s&&g.s[k])]))}))}));
+  S.cur=S.list.length-1;sel=null;save();dlg.close()}catch(e){$('dErr').textContent=t('loadErr')}
+}
+dlg.addEventListener('click',async e=>{
+ const id=e.target.id;
+ if(id==='dDel'){snap();S.list.splice(S.cur,1);if(!S.list.length)S.list.push(blank());S.cur=0;sel=null;save();dlg.close()}
+ if(id==='dCopy'){try{await navigator.clipboard.writeText($('dTxt').value);e.target.textContent=t('copied')}catch(err){$('dTxt').select();e.target.textContent=t('selected')}}
+ if(id==='dLoad'){const f=$('dFile').files[0];if(f)importText(await f.text());else importText($('dIn').value)}
+});
+
+/* ---------- Bild und PDF ---------- */
+const C={tinte:'#1b1b1f',papier:'#ffffff',kuli:'#1f3fbf',mark:'#ffe14d',grau:'#555555',hell:'#f6f6f4',linie:'#d6d6d6'};
+const F=(w,px,mono)=>`${w} ${px}px ${mono?'"Atkinson Hyperlegible Mono","Courier New",monospace':'"Atkinson Hyperlegible Next",Arial,sans-serif'}`;
+function wrapT(x,s,mw,max){const ws=String(s||'').split(/\s+/);const L=[];let l='';for(const w of ws){const n=l?l+' '+w:w;if(x.measureText(n).width>mw&&l){L.push(l);l=w}else l=n}if(l)L.push(l);if(max&&L.length>max){L.length=max;L[max-1]+='…'}return L}
+const slug=s=>(s||'adkar').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'adkar';
+const W0=2000,H0=1414;
+function canvas(){const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');x.fillStyle=C.papier;x.fillRect(0,0,W0,H0);return[c,x]}
+function head(x,sub){const a=A();x.fillStyle=C.kuli;x.fillRect(0,0,W0,200);x.fillStyle=C.papier;x.font=F(400,24,1);x.fillText('ADKAR Check'+(sub?' · '+sub:''),80,62);x.font=F(800,52);x.fillText(wrapT(x,a.change||t('untitled'),W0-160,1)[0],80,128);x.font=F(400,26);if(a.goal)x.fillText(wrapT(x,t('cGoal')+a.goal,W0-160,1)[0],80,172)}
+function foot(x){x.fillStyle=C.grau;x.font=F(400,20,1);x.fillText(t('cAsOf')+new Date().toLocaleDateString(t('locale'))+(A().sample?t('cSample'):'')+t('cBasis'),80,H0-40)}
+function rr(x,X,Y,w,h,fill,stroke,lw){x.beginPath();x.roundRect(X,Y,w,h,8);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}}
+function drawGrid(){
+ const[c,x]=canvas();head(x);
+ const gs=A().groups,top=250,nameW=520,gap=10,left=80,cellW=(W0-left*2-nameW-gap*5)/5;
+ const rowH=Math.min(110,(H0-top-200-60)/Math.max(1,gs.length));
+ x.textAlign='center';
+ STG.forEach((k,i)=>{const cx=left+nameW+gap+i*(cellW+gap)+cellW/2;x.fillStyle=C.tinte;x.font=F(800,40);x.fillText(LET[k],cx,top+10);x.fillStyle=C.grau;x.font=F(400,20,1);x.fillText(stName(k),cx,top+40)});
+ x.textAlign='left';
+ gs.forEach((g,r)=>{
+  const y=top+70+r*(rowH+gap),bn=bottleneck(g);
+  rr(x,left,y,nameW,rowH,C.papier,C.linie,2);x.fillStyle=C.tinte;x.font=F(800,28);const L=wrapT(x,g.name,nameW-36,2);L.forEach((l,i)=>x.fillText(l,left+18,y+rowH/2+10-(L.length-1)*17+i*34));
+  STG.forEach((k,i)=>{const v=g.s[k],X=left+nameW+gap+i*(cellW+gap),isBn=bn&&!bn.open&&bn.k===k;
+   const fill=isBn?C.mark:v>=4?C.kuli:v===3?C.hell:C.papier,str=isBn?C.tinte:v>=4?C.kuli:C.linie,ink=v>=4&&!isBn?C.papier:C.tinte;
+   rr(x,X,y,cellW,rowH,fill,str,isBn?3:2);x.textAlign='center';x.fillStyle=v==null?C.grau:ink;x.font=F(800,38);x.fillText(v??'·',X+cellW/2,y+rowH/2+(isBn?4:13));
+   if(isBn){x.font=F(400,17,1);x.fillText(t('lgBn'),X+cellW/2,y+rowH/2+32)}x.textAlign='left'});
+ });
+ if(!gs.length){x.fillStyle=C.grau;x.font=F(400,28);x.fillText(t('noGroups'),left,top+120)}
+ let lx=left;x.font=F(400,20);[[C.kuli,C.kuli,'lgGood'],[C.hell,C.linie,'lgMid'],[C.papier,C.linie,'lgLow'],[C.mark,C.tinte,'lgBn']].forEach(([f,s,k])=>{x.fillStyle=f;x.fillRect(lx,H0-112,30,22);x.strokeStyle=s;x.lineWidth=2;x.strokeRect(lx,H0-112,30,22);x.fillStyle=C.tinte;x.fillText(t(k),lx+40,H0-94);lx+=70+x.measureText(t(k)).width});
+ foot(x);return c;
+}
+function drawPlan(){
+ const gs=A().groups,cols=[[t('colGroup'),.22],[t('colBn'),.16],[t('colMeasure'),.42],[t('colNote'),.20]],tx=80,tw=W0-160,pages=[];let c,x,y;
+ const newPage=()=>{[c,x]=canvas();head(x,t('planLbl'));y=270;x.font=F(400,20,1);x.fillStyle=C.grau;let cx=tx;for(const[s,f]of cols){x.fillText(s,cx,y);cx+=f*tw}y+=16;x.fillStyle=C.tinte;x.fillRect(tx,y,tw,3);y+=12;pages.push(c)};
+ newPage();
+ if(!gs.length){x.font=F(400,26);x.fillStyle=C.grau;x.fillText(t('noGroups'),tx,y+40)}
+ for(const g of gs){
+  const b=bottleneck(g),bn=!b?t('noBn'):b.open?t('open'):stName(b.k),ms=b&&!b.open?t('ms')[b.k]:'';
+  x.font=F(800,24);const a=wrapT(x,g.name,cols[0][1]*tw-24);x.font=F(400,24);const m=wrapT(x,ms,cols[2][1]*tw-24),n=wrapT(x,g.note,cols[3][1]*tw-10);
+  const h=Math.max(a.length,m.length,n.length,1)*32+26;
+  if(y+h>H0-90){foot(x);newPage()}
+  let cx=tx;const yy=y+38;
+  x.fillStyle=C.tinte;x.font=F(800,24);a.forEach((l,i)=>x.fillText(l,cx,yy+i*32));cx+=cols[0][1]*tw;
+  x.fillStyle=C.kuli;x.fillText(bn,cx,yy);cx+=cols[1][1]*tw;
+  x.fillStyle=C.tinte;x.font=F(400,24);m.forEach((l,i)=>x.fillText(l,cx,yy+i*32));cx+=cols[2][1]*tw;
+  x.fillStyle=C.grau;n.forEach((l,i)=>x.fillText(l,cx,yy+i*32));
+  y+=h;x.fillStyle=C.linie;x.fillRect(tx,y,tw,2);
+ }
+ foot(x);return pages;
+}
+async function fontsReady(){try{await Promise.all([document.fonts.load(F(800,24)),document.fonts.load(F(400,24)),document.fonts.load(F(400,20,1))])}catch(e){}}
+$('bPng').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await fontsReady();const c=drawGrid();const blob=await new Promise(r=>c.toBlob(r,'image/png'));await deliver(blob,slug(A().change)+'.png',()=>openDlg(`<h2>${t('imgTitle')}</h2><p>${t('imgText')}</p><img src="${c.toDataURL('image/png')}" alt="${esc(t('imgAlt'))}" style="width:100%;border:1px solid var(--linie)"><div class="row">${closeBtn()}</div>`))}finally{b.disabled=false}});
+let jspdfP=null;
+const loadPdf=()=>jspdfP||(jspdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/vendor/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf.jsPDF);sc.onerror=()=>{jspdfP=null;rej()};document.head.appendChild(sc)}));
+$('bPdf').addEventListener('click',async e=>{
+ const b=e.currentTarget,lab=b.firstElementChild,old=lab.textContent;b.disabled=true;lab.textContent=t('making');
+ try{const[J]=await Promise.all([loadPdf(),fontsReady()]);const doc=new J({orientation:'landscape',unit:'mm',format:'a4'});
+  [drawGrid(),...drawPlan()].forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210)});
+  doc.setProperties({title:'ADKAR Check: '+(A().change||t('untitled'))});
+  await deliver(doc.output('blob'),slug(A().change)+'.pdf',()=>openDlg(`<h2>${t('pdfNoTitle')}</h2><p>${t('pdfNoText')}</p><div class="row">${closeBtn()}</div>`))}
+ catch(err){openDlg(`<h2>${t('pdfErrTitle')}</h2><p>${t('pdfErrText')}</p><div class="row">${closeBtn()}</div>`)}
+ finally{b.disabled=false;lab.textContent=old}
+});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sel}));
+const start=d=>{if(d&&d.sel)sel=d.sel;applyStatic();render()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
