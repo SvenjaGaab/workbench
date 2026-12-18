@@ -165,7 +165,12 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 .hint{font-size:15px;color:var(--grau);margin:8px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .field{margin-top:10px}
-.field label{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
+.filein{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.filepick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.filepick label.btn{display:inline-flex;align-items:center;cursor:pointer;font:800 16px var(--sans);color:var(--ink);margin:0}
+.filepick:focus-within label.btn{outline:3px solid var(--blau);outline-offset:2px}
+.filepick span{color:var(--grau);font-size:15px;overflow-wrap:anywhere}
+.field label,.field .flabel{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
 .res{background:var(--hell);border-radius:6px;padding:12px 14px;margin:10px 0}
 .res b{color:var(--blau)}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -250,7 +255,7 @@ de:{
   {k:'next',q:'Dein nächster kleiner Schritt?'}],
  delQ:n=>`Map „${n}“ löschen?`,delText:'Mit „Rückgängig“ holst du sie zurück, solange die Seite offen ist.',del:'Löschen',cancel:'Abbrechen',close:'Schließen',
  saveTitle:'Maps sichern',saveText:'Kopier den Text und speicher ihn als Datei, z. B. in deinem Drive. Über „Laden“ kommt er zurück.',copy:'Kopieren',copied:'Kopiert',selected:'Markiert, jetzt Strg+C',
- loadTitle:'Maps laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Maps kommen zu den vorhandenen dazu.',file:'Datei',orText:'oder Text',loadErr:'Das sieht nicht nach gesicherten Maps aus.',
+ loadTitle:'Maps laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Maps kommen zu den vorhandenen dazu.',file:'Datei',pickFile:'Datei auswählen',noFile:'Noch keine gewählt',orText:'oder Text einfügen',loadErr:'Das sieht nicht nach gesicherten Maps aus. Am besten die JSON-Datei nehmen, die beim Export entstanden ist.',onlySample:'In der Sicherung steckt nur die unveränderte Beispiel-Map. Die ist schon da, also gibt es nichts zu laden.',loadedTitle:'Geladen',loaded:n=>n===1?'Eine Map ist dazugekommen und jetzt ausgewählt. Wechseln geht oben im Auswahlfeld.':`${n} Maps sind dazugekommen. Die letzte ist jetzt ausgewählt, die anderen findest du oben im Auswahlfeld.`,
  imgTitle:'Bild speichern',imgText:'Direktes Herunterladen klappt hier nicht. Rechtsklick auf das Bild und „Bild speichern unter“, am Handy lange drücken.',imgAlt:'Stakeholder Map als Bild',
  pdfNoTitle:'PDF geht hier gerade nicht',pdfNoText:'In dieser Ansicht ist Herunterladen nicht möglich. Nimm stattdessen „Als Bild“.',
  pdfErrTitle:'PDF hat nicht geklappt',pdfErrText:'Die PDF-Bibliothek konnte nicht geladen werden. Versuch es gleich noch mal oder nimm „Als Bild“.',making:'Erstelle PDF …',
@@ -292,7 +297,7 @@ en:{
   {k:'next',q:'Your next small step?'}],
  delQ:n=>`Delete map “${n}”?`,delText:'“Undo” brings it back as long as the page is open.',del:'Delete',cancel:'Cancel',close:'Close',
  saveTitle:'Back up maps',saveText:'Copy the text and save it as a file, e.g. in your cloud drive. “Load” brings it back.',copy:'Copy',copied:'Copied',selected:'Selected, now press Ctrl+C',
- loadTitle:'Load maps',loadText:'Choose a file or paste a saved text. The maps are added to the ones you already have.',file:'File',orText:'or text',loadErr:'This doesn’t look like saved maps.',
+ loadTitle:'Load maps',loadText:'Choose a file or paste a saved text. The maps are added to the ones you already have.',file:'File',pickFile:'Choose file',noFile:'None chosen yet',orText:'or paste text',loadErr:'This doesn’t look like saved maps. Best use the JSON file the export created.',onlySample:'This backup only holds the unchanged example map. You already have that one, so there is nothing to load.',loadedTitle:'Loaded',loaded:n=>n===1?'One map was added and is now selected. Switch maps in the dropdown at the top.':`${n} maps were added. The last one is now selected, find the others in the dropdown at the top.`,
  imgTitle:'Save image',imgText:'Direct download doesn’t work here. Right-click the image and choose “Save image as”, on a phone press and hold.',imgAlt:'Stakeholder map as an image',
  pdfNoTitle:'PDF isn’t available here',pdfNoText:'Downloads don’t work in this view. Use “As image” instead.',
  pdfErrTitle:'The PDF didn’t work',pdfErrText:'The PDF library couldn’t be loaded. Try again in a moment or use “As image”.',making:'Creating PDF …',
@@ -584,17 +589,37 @@ $('bExp').addEventListener('click',async()=>{
   $('dTxt').value=data;
  });
 });
-$('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t('loadText')}</p><div class="field"><label for="dFile">${t('file')}</label><input type="file" id="dFile" accept=".json,application/json"></div><div class="field"><label for="dIn">${t('orText')}</label><textarea id="dIn"></textarea></div><p class="hint" id="dErr"></p><div class="row"><button class="btn pri" id="dLoad">${t('load')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
+$('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t('loadText')}</p><div class="field"><span class="flabel">${t('file')}</span><div class="filepick"><input type="file" id="dFile" class="filein" accept=".json,application/json,text/plain"><label class="btn" for="dFile">${t('pickFile')}</label><span id="dFname">${t('noFile')}</span></div></div><div class="field"><label for="dIn">${t('orText')}</label><textarea id="dIn"></textarea></div><p class="hint" id="dErr"></p><div class="row"><button class="btn pri" id="dLoad">${t('load')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
 
+/* Sicherung lesen, auch wenn sie durch Kopieren gelitten hat (BOM, Text drumherum, typografische Anführungszeichen) */
+function parseBackup(txt){
+ let s=String(txt||'').replace(/^\uFEFF/,'').trim();
+ const a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a>=0&&b>a)s=s.slice(a,b+1);
+ try{return JSON.parse(s)}catch(e){}
+ return JSON.parse(s.replace(/[\u201C\u201D\u201E\u201F\u2033]/g,'"').replace(/\u00A0/g,' '));
+}
 function importText(txt){
+ $('dErr').textContent='';
  try{
-  const o=JSON.parse(txt);const maps=Array.isArray(o.maps)?o.maps:(Array.isArray(o.items)?[o]:null);
-  if(!maps)throw 0;
+  const o=parseBackup(txt);const all=Array.isArray(o.maps)?o.maps:(Array.isArray(o.items)?[o]:null);
+  if(!all)throw 0;
+  /* Unveränderte Beispiel-Maps nicht doppelt holen, das Beispiel ist schon da */
+  const maps=all.filter(m=>m&&!m.sample);
+  if(!maps.length){$('dErr').textContent=t('onlySample');return}
   snap();
-  maps.forEach(m=>S.maps.push({id:uid(),projekt:String(m.projekt||''),ziel:String(m.ziel||''),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(+i.x||50),y:clamp(+i.y||50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||'')}))}));
-  S.cur=S.maps.length-1;sel=null;save();dlg.close();
+  maps.forEach(m=>S.maps.push({id:uid(),projekt:String(m.projekt||''),ziel:String(m.ziel||''),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(Number.isFinite(+i.x)?+i.x:50),y:clamp(Number.isFinite(+i.y)?+i.y:50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||'')}))}));
+  S.cur=S.maps.length-1;sel=null;save();
+  openDlg(`<h2>${t('loadedTitle')}</h2><p>${t('loaded')(maps.length)}</p><div class="row">${closeBtn()}</div>`);
  }catch(e){$('dErr').textContent=t('loadErr')}
 }
+dlg.addEventListener('change',async e=>{
+ if(e.target.id!=='dFile')return;
+ const f=e.target.files[0];if(!f)return;
+ $('dFname').textContent=f.name;
+ try{importText(await f.text())}catch(err){$('dErr').textContent=t('loadErr')}
+ e.target.value=''; /* gleiche Datei noch mal wählen klappt dann auch */
+});
 dlg.addEventListener('click',async e=>{
  const id=e.target.id;
  if(id==='dDel'){snap();S.maps.splice(S.cur,1);if(!S.maps.length)S.maps.push(blank());S.cur=0;sel=null;save();dlg.close()}
