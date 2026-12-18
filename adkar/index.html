@@ -97,7 +97,7 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 .gridwrap{overflow-x:auto}
 table.g{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px;table-layout:fixed}
 .g th.grp{width:30%}
-.g th{font:14px var(--mono);color:var(--grau);font-weight:400;text-align:center;padding:4px 2px;vertical-align:bottom}
+.g th{font:13px var(--mono);overflow-wrap:anywhere;color:var(--grau);font-weight:400;text-align:center;padding:4px 2px;vertical-align:bottom}
 .g th b{display:block;font:800 22px var(--sans);color:var(--ink)}
 .g th.grp{text-align:left}
 .g td{padding:0}
@@ -109,6 +109,8 @@ table.g{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px;t
 .cell.s3{background:var(--hell)}
 .cell.empty{color:var(--grau);font-weight:400}
 .cell.bn{background:var(--mark);border-color:#1b1b1f;color:#1b1b1f}
+.cell.guess{border-style:dashed;border-color:currentColor}
+.cell.s4.guess,.cell.s5.guess{border-color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:14px}
 .legend i{display:inline-block;width:18px;height:14px;border:2px solid var(--linie);border-radius:3px;vertical-align:-2px;margin-right:6px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
@@ -125,6 +127,7 @@ table.g{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px;t
    <span><i style="background:var(--hell)"></i><span data-t="lgMid"></span></span>
    <span><i></i><span data-t="lgLow"></span></span>
    <span><i style="background:var(--mark);border-color:#1b1b1f"></i><span data-t="lgBn"></span></span>
+   <span><i style="border-style:dashed;border-color:var(--ink)"></i><span data-t="lgGuess"></span></span>
   </div>
   <p class="sample" id="sampleNote" data-t="sampleNote" hidden></p>
   <div class="add"><input type="text" id="fAdd" data-tp="addPh" aria-label="Group"><button class="btn pri" id="bAdd" data-t="add"></button></div>
@@ -146,6 +149,11 @@ table.g{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px;t
 .scale button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ends{display:flex;justify-content:space-between;gap:12px;font:12px var(--mono);color:var(--grau);margin-top:4px}
 .ends span:last-child{text-align:right}
+.src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font:13px var(--mono);color:var(--grau)}
+.src span{flex-basis:100%}
+.src button{min-height:36px;padding:4px 10px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font:13px var(--mono);color:var(--ink)}
+.src button[aria-pressed=true]{border-color:var(--ink);background:var(--hell);font-weight:800}
+.src button[data-src=guess]{border-style:dashed}
 .res{background:var(--hell);border-radius:6px;padding:12px 14px;margin:6px 0 12px}
 .res b{color:var(--blau)}
 .field{margin-top:10px}
@@ -216,14 +224,14 @@ de:{
   k:'Schulungen, Anleitungen und Beispiele, nah am echten Arbeitsalltag. Erst wenn die Gruppe will, lohnt sich das wirklich.',
   ab:'Üben lassen und im Alltag Zeit und Unterstützung geben, z. B. Coaching am Arbeitsplatz. Hindernisse wie fehlende Tools oder Zeit aus dem Weg räumen.',
   r:'Erfolge sichtbar machen und Rückfälle in alte Routinen ansprechen. Anreize, Ziele und Prozesse auf das Neue ausrichten.'},
- lgGood:'4 bis 5: läuft',lgMid:'3: wackelt',lgLow:'1 bis 2: hakt',lgBn:'Engpass',
+ lgGood:'4 bis 5: läuft',lgMid:'3: wackelt',lgLow:'1 bis 2: hakt',lgBn:'Engpass',lgGuess:'gestrichelt: vermutet',srcQ:'Woher weißt du das?',src:{asked:'Gefragt',seen:'Beobachtet',guess:'Vermutet'},checkFirst:'Erst nachfragen: Die Einschätzung bis hierhin ist zum Teil vermutet. ',
  sampleNote:'Beispiel-Analyse mit erfundenem Projekt und erfundenen Bewertungen. Leg über „Neue Analyse“ deine eigene an.',
  addPh:'Gruppe, z. B. Teamleads Marketing',add:'Gruppe anlegen',fromMap:'Gruppen aus der Stakeholder Map übernehmen',
  noMap:'In diesem Browser gibt es noch keine Stakeholder Map. Leg dort zuerst Gruppen an.',mapNone:'Alle Gruppen aus der Stakeholder Map sind schon da.',mapAdded:n=>`${n} Gruppen übernommen.`,
  group:'Gruppe',bnIs:'Engpass:',bnNone:'Kein Engpass: Alle Stufen stehen bei 4 oder 5.',bnOpen:'Noch nicht fertig bewertet.',open:'offen',
  groupName:'Gruppe',note:'Notiz',done:'Fertig',delGroup:'Gruppe löschen',
  sideEmpty:'Klick auf eine Gruppe im Raster, um sie zu bewerten.',sideHow:'So geht es',
- how:['Lege die Gruppen an, die von der Veränderung betroffen sind.','Bewerte jede Stufe von 1 bis 5. Ein Bauchgefühl reicht, Hauptsache ehrlich.','Die erste Stufe mit 3 oder weniger ist der Engpass. Dort setzt du an, weil die späteren Stufen auf den früheren aufbauen.'],
+ how:['Lege die Gruppen an, die von der Veränderung betroffen sind.','Bewerte jede Stufe von 1 bis 5, auf Grundlage dessen, was du weißt: Gespräche, Umfragen, Beobachtungen. Gib jeweils an, woher du es weißt.','Die erste Stufe mit 3 oder weniger ist der Engpass. Dort setzt du an, weil die späteren Stufen auf den früheren aufbauen.'],
  planLbl:'Maßnahmen',planTitle:'Wo hakt es, und was hilft?',planIntro:'Pro Gruppe der Engpass und ein Vorschlag, wo du ansetzen kannst. Die Vorschläge sind ein Startpunkt, kein Rezept.',
  barsTitle:'Engpässe über alle Gruppen',colGroup:'Gruppe',colBn:'Engpass',colMeasure:'Ansatzpunkt',colNote:'Notiz',noGroups:'Noch keine Gruppen.',noBn:'kein Engpass',
  saveNote:'Gespeichert wird nur in diesem Browser auf diesem Gerät. Browserdaten löschen löscht auch die Analysen. Deshalb vor Ende der Sitzung über „Export“ als Sicherung speichern.',
@@ -251,14 +259,14 @@ en:{
   k:'Training, guides and examples close to real day-to-day work. It only really pays off once the group wants the change.',
   ab:'Let them practise and give time and support in daily work, e.g. on-the-job coaching. Remove obstacles such as missing tools or time.',
   r:'Make successes visible and address slips back into old routines. Align incentives, goals and processes with the new way.'},
- lgGood:'4 to 5: on track',lgMid:'3: shaky',lgLow:'1 to 2: stuck',lgBn:'Bottleneck',
+ lgGood:'4 to 5: on track',lgMid:'3: shaky',lgLow:'1 to 2: stuck',lgBn:'Bottleneck',lgGuess:'dashed: assumed',srcQ:'How do you know?',src:{asked:'Asked',seen:'Observed',guess:'Assumed'},checkFirst:'Check first: part of the rating up to here is assumed. ',
  sampleNote:'Example analysis with a made-up project and made-up ratings. Use “New analysis” to create your own.',
  addPh:'Group, e.g. Marketing team leads',add:'Add group',fromMap:'Take groups from the stakeholder map',
  noMap:'There is no stakeholder map in this browser yet. Add groups there first.',mapNone:'All groups from the stakeholder map are already here.',mapAdded:n=>`${n} groups added.`,
  group:'Group',bnIs:'Bottleneck:',bnNone:'No bottleneck: all stages are at 4 or 5.',bnOpen:'Not fully rated yet.',open:'open',
  groupName:'Group',note:'Note',done:'Done',delGroup:'Delete group',
  sideEmpty:'Click a group in the grid to rate it.',sideHow:'How it works',
- how:['Add the groups affected by the change.','Rate each stage from 1 to 5. A gut feeling is enough, as long as it’s honest.','The first stage at 3 or lower is the bottleneck. Start there, because the later stages build on the earlier ones.'],
+ how:['Add the groups affected by the change.','Rate each stage from 1 to 5, based on what you know: conversations, surveys, observations. Note for each how you know it.','The first stage at 3 or lower is the bottleneck. Start there, because the later stages build on the earlier ones.'],
  planLbl:'Measures',planTitle:'Where is it stuck, and what helps?',planIntro:'The bottleneck for each group and a suggestion where to start. The suggestions are a starting point, not a recipe.',
  barsTitle:'Bottlenecks across all groups',colGroup:'Group',colBn:'Bottleneck',colMeasure:'Where to start',colNote:'Note',noGroups:'No groups yet.',noBn:'no bottleneck',
  saveNote:'Everything is saved only in this browser on this device. Clearing browser data also deletes the analyses. So save a backup via “Export” before you end your session.',
@@ -285,6 +293,9 @@ const stName=k=>t('st')[k][0];
 
 /* Engpass: erste Stufe mit 3 oder weniger; eine unbewertete Stufe davor heißt „noch offen“ */
 const bottleneck=g=>{for(const k of STG){const v=g.s[k];if(v==null)return{open:true,k};if(v<=3)return{k}}return null};
+const srcOf=(g,k)=>(g.src||{})[k]||null;
+const guessedUpTo=(g,b)=>{for(const k of STG){if(srcOf(g,k)==='guess')return true;if(k===b.k)break}return false};
+const measure=(g,b)=>b&&!b.open?(guessedUpTo(g,b)?t('checkFirst'):'')+t('ms')[b.k]:'';
 
 const EX={
  de:{change:'Beispiel: Marketing und Sales werden Commercial',goal:'Commercial arbeitet als ein Bereich mit gemeinsamen Zielen.',groups:[
@@ -292,14 +303,15 @@ const EX={
  en:{change:'Example: Marketing and Sales become Commercial',goal:'Commercial works as one unit with shared goals.',groups:[
   ['Marketing team leads','Understand the why, but mostly see what they lose.'],['Sales team leads',''],['Marketing employees','Lots of rumours, little information.'],['Sales employees',''],['HR business partner','']]}};
 const EXS=[[4,2,2,1,1],[5,4,3,2,1],[2,2,1,1,1],[3,4,2,2,2],[5,5,4,4,3]];
-const example=()=>{const e=EX[LANG];return{id:uid(),sample:1,lang:LANG,change:e.change,goal:e.goal,groups:e.groups.map(([name,note],i)=>({id:uid(),name,note,s:Object.fromEntries(STG.map((k,j)=>[k,EXS[i][j]]))}))}};
+const EXSRC=[['asked','guess','guess','seen','seen'],['asked','asked','seen','seen','guess'],['guess','guess','guess','guess','guess'],['asked','asked','asked','seen','seen'],['asked','asked','asked','asked','seen']];
+const example=()=>{const e=EX[LANG];return{id:uid(),sample:2,lang:LANG,change:e.change,goal:e.goal,groups:e.groups.map(([name,note],i)=>({id:uid(),name,note,s:Object.fromEntries(STG.map((k,j)=>[k,EXS[i][j]])),src:Object.fromEntries(STG.map((k,j)=>[k,EXSRC[i][j]]))}))}};
 const blank=()=>({id:uid(),change:'',goal:'',groups:[]});
 const emptyS=()=>Object.fromEntries(STG.map(k=>[k,null]));
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.list)||!S.list.length)S={list:[example()],cur:0};
-const fixSamples=()=>{S.list=S.list.map(a=>a.sample&&a.lang!==LANG?example():a)};
+const fixSamples=()=>{S.list=S.list.map(a=>a.sample&&(a.sample!==2||a.lang!==LANG)?example():a)};
 fixSamples();
 if(S.cur>=S.list.length)S.cur=0;
 const A=()=>S.list[S.cur];
@@ -330,15 +342,15 @@ function renderTop(){
 function renderGrid(){
  const gs=A().groups;
  if(!gs.length){$('gridwrap').innerHTML=`<div class="empty-g">${t('noGroups')}</div>`;return}
- $('gridwrap').innerHTML=`<table class="g"><thead><tr><th class="grp">${t('group')}</th>${STG.map(k=>`<th><b>${LET[k]}</b>${stName(k)}</th>`).join('')}</tr></thead><tbody>${gs.map(g=>{const bn=bottleneck(g);return `<tr class="${g.id===sel?'sel':''}"><td class="name"><button data-g="${esc(g.id)}">${esc(g.name)}</button></td>${STG.map(k=>{const v=g.s[k],isBn=bn&&!bn.open&&bn.k===k;return `<td><button class="cell ${v==null?'empty':'s'+v}${isBn?' bn':''}" data-g="${esc(g.id)}" data-k="${k}" aria-label="${esc(g.name)}, ${stName(k)}: ${v??t('open')}${isBn?', '+t('lgBn'):''}">${v??'·'}${isBn?`<small>${t('lgBn')}</small>`:''}</button></td>`}).join('')}</tr>`}).join('')}</tbody></table>`;
+ $('gridwrap').innerHTML=`<table class="g"><thead><tr><th class="grp">${t('group')}</th>${STG.map(k=>`<th><b>${LET[k]}</b>${stName(k)}</th>`).join('')}</tr></thead><tbody>${gs.map(g=>{const bn=bottleneck(g);return `<tr class="${g.id===sel?'sel':''}"><td class="name"><button data-g="${esc(g.id)}">${esc(g.name)}</button></td>${STG.map(k=>{const v=g.s[k],isBn=bn&&!bn.open&&bn.k===k;return `<td><button class="cell ${v==null?'empty':'s'+v}${isBn?' bn':''}${v!=null&&srcOf(g,k)==='guess'?' guess':''}" data-g="${esc(g.id)}" data-k="${k}" aria-label="${esc(g.name)}, ${stName(k)}: ${v??t('open')}${isBn?', '+t('lgBn'):''}${srcOf(g,k)?', '+t('src')[srcOf(g,k)]:''}">${v??'·'}${isBn?`<small>${t('lgBn')}</small>`:''}</button></td>`}).join('')}</tr>`}).join('')}</tbody></table>`;
 }
 function renderSide(){
  const g=A().groups.find(x=>x.id===sel);
  if(!g){$('side').innerHTML=`<div class="panel"><div class="lbl">${t('sideHow')}</div><ol style="margin:8px 0 0;padding-left:1.2em">${t('how').map(h=>`<li style="margin-bottom:6px">${h}</li>`).join('')}</ol><p class="hint">${t('sideEmpty')}</p></div>`;return}
  const bn=bottleneck(g);
- const res=!bn?t('bnNone'):bn.open?t('bnOpen'):`${t('bnIs')} <b>${stName(bn.k)}</b>. ${t('ms')[bn.k]}`;
+ const res=!bn?t('bnNone'):bn.open?t('bnOpen'):`${t('bnIs')} <b>${stName(bn.k)}</b>. ${measure(g,bn)}`;
  $('side').innerHTML=`<div class="panel" id="ed"><div class="lbl">${t('group')}</div><h2>${esc(g.name)}</h2><div class="res">${res}</div>
- ${STG.map(k=>`<div class="stage"><h3>${stName(k)}<span>${t('st')[k][1]}</span></h3><p>${t('q')[k]}</p><div class="scale" role="group" aria-label="${stName(k)}">${[1,2,3,4,5].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${g.s[k]===v}">${v}</button>`).join('')}</div><div class="ends"><span>1: ${t('lo')[k]}</span><span>5: ${t('hi')[k]}</span></div></div>`).join('')}
+ ${STG.map(k=>`<div class="stage"><h3>${stName(k)}<span>${t('st')[k][1]}</span></h3><p>${t('q')[k]}</p><div class="scale" role="group" aria-label="${stName(k)}">${[1,2,3,4,5].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${g.s[k]===v}">${v}</button>`).join('')}</div><div class="ends"><span>1: ${t('lo')[k]}</span><span>5: ${t('hi')[k]}</span></div><div class="src" role="group" aria-label="${t('srcQ')}"><span>${t('srcQ')}</span>${['asked','seen','guess'].map(c=>`<button data-k="${k}" data-src="${c}" aria-pressed="${srcOf(g,k)===c}">${t('src')[c]}</button>`).join('')}</div></div>`).join('')}
  <div class="field"><label for="eName">${t('groupName')}</label><input type="text" id="eName" value="${esc(g.name)}"></div>
  <div class="field"><label for="eNote">${t('note')}</label><textarea id="eNote" rows="2">${esc(g.note)}</textarea></div>
  <div class="row"><button class="btn" id="eClose">${t('done')}</button><button class="btn ghost" id="eDel">${t('delGroup')}</button></div></div>`;
@@ -348,13 +360,13 @@ function renderPlan(){
  gs.forEach(g=>{const b=bottleneck(g);if(b&&!b.open)cnt[b.k]++;else if(!b)none++});
  const max=Math.max(1,...Object.values(cnt)),topV=Math.max(...Object.values(cnt));
  $('bars').innerHTML=gs.length?`<div class="lbl">${t('barsTitle')}</div>`+STG.map(k=>`<div class="bar${cnt[k]&&cnt[k]===topV?' top':''}"><span>${stName(k)}</span><div class="tr"><i style="width:${cnt[k]/max*100}%"></i></div><b>${cnt[k]}</b></div>`).join(''):'';
- $('planBody').innerHTML=gs.length?[...gs].sort((a,b)=>{const ia=(bottleneck(a)&&!bottleneck(a).open)?STG.indexOf(bottleneck(a).k):9,ib=(bottleneck(b)&&!bottleneck(b).open)?STG.indexOf(bottleneck(b).k):9;return ia-ib}).map(g=>{const b=bottleneck(g);const bn=!b?t('noBn'):b.open?t('open'):stName(b.k);const ms=b&&!b.open?t('ms')[b.k]:'';return `<tr><td class="n">${esc(g.name)}</td><td class="b">${bn}</td><td>${ms}</td><td>${esc(g.note)}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--grau)">${t('noGroups')}</td></tr>`;
+ $('planBody').innerHTML=gs.length?[...gs].sort((a,b)=>{const ia=(bottleneck(a)&&!bottleneck(a).open)?STG.indexOf(bottleneck(a).k):9,ib=(bottleneck(b)&&!bottleneck(b).open)?STG.indexOf(bottleneck(b).k):9;return ia-ib}).map(g=>{const b=bottleneck(g);const bn=!b?t('noBn'):b.open?t('open'):stName(b.k);const ms=measure(g,b);return `<tr><td class="n">${esc(g.name)}</td><td class="b">${bn}</td><td>${ms}</td><td>${esc(g.note)}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--grau)">${t('noGroups')}</td></tr>`;
 }
 function render(){renderTop();renderGrid();renderSide();renderPlan()}
 
 /* ---------- Aktionen ---------- */
 $('gridwrap').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;sel=b.dataset.g;render();const k=b.dataset.k;const target=k?document.querySelector(`#ed .scale button[data-k="${k}"]`):null;(target||$('ed'))?.scrollIntoView({behavior:'smooth',block:'nearest'});target?.focus({preventScroll:true})});
-function addGroup(name){const g={id:uid(),name,note:'',s:emptyS()};A().groups.push(g);touch();return g}
+function addGroup(name){const g={id:uid(),name,note:'',s:emptyS(),src:emptyS()};A().groups.push(g);touch();return g}
 $('bAdd').addEventListener('click',()=>{const n=$('fAdd').value.trim();if(!n){$('fAdd').focus();return}snap();const g=addGroup(n);sel=g.id;$('fAdd').value='';save();$('fAdd').focus()});
 $('fAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bAdd').click()}});
 $('bFromMap').addEventListener('click',()=>{
@@ -368,6 +380,7 @@ $('bFromMap').addEventListener('click',()=>{
 });
 $('side').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=A().groups.find(x=>x.id===sel);if(!g)return;
+ if(b.dataset.src){snap();g.src=g.src||{};const k=b.dataset.k,c=b.dataset.src;g.src[k]=g.src[k]===c?null:c;touch();save();document.querySelector(`#ed .src button[data-k="${k}"][data-src="${c}"]`)?.focus({preventScroll:true});return}
  if(b.dataset.v){snap();const k=b.dataset.k,v=+b.dataset.v;g.s[k]=g.s[k]===v?null:v;touch();save();document.querySelector(`#ed .scale button[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true});return}
  if(b.id==='eClose'){sel=null;render();return}
  if(b.id==='eDel'){snap();A().groups=A().groups.filter(x=>x.id!==sel);sel=null;touch();save()}
@@ -419,7 +432,7 @@ $('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t
 const okV=v=>[1,2,3,4,5].includes(v)?v:null;
 function importText(txt){
  try{const o=JSON.parse(txt);const list=Array.isArray(o.list)?o.list:(Array.isArray(o.groups)?[o]:null);if(!list)throw 0;snap();
-  list.forEach(a=>S.list.push({id:uid(),change:String(a.change||''),goal:String(a.goal||''),groups:(a.groups||[]).map(g=>({id:uid(),name:String(g.name||''),note:String(g.note||''),s:Object.fromEntries(STG.map(k=>[k,okV(g.s&&g.s[k])]))}))}));
+  list.forEach(a=>S.list.push({id:uid(),change:String(a.change||''),goal:String(a.goal||''),groups:(a.groups||[]).map(g=>({id:uid(),name:String(g.name||''),note:String(g.note||''),s:Object.fromEntries(STG.map(k=>[k,okV(g.s&&g.s[k])])),src:Object.fromEntries(STG.map(k=>[k,['asked','seen','guess'].includes(g.src&&g.src[k])?g.src[k]:null]))}))}));
   S.cur=S.list.length-1;sel=null;save();dlg.close()}catch(e){$('dErr').textContent=t('loadErr')}
 }
 dlg.addEventListener('click',async e=>{
@@ -451,11 +464,11 @@ function drawGrid(){
   rr(x,left,y,nameW,rowH,C.papier,C.linie,2);x.fillStyle=C.tinte;x.font=F(800,28);const L=wrapT(x,g.name,nameW-36,2);L.forEach((l,i)=>x.fillText(l,left+18,y+rowH/2+10-(L.length-1)*17+i*34));
   STG.forEach((k,i)=>{const v=g.s[k],X=left+nameW+gap+i*(cellW+gap),isBn=bn&&!bn.open&&bn.k===k;
    const fill=isBn?C.mark:v>=4?C.kuli:v===3?C.hell:C.papier,str=isBn?C.tinte:v>=4?C.kuli:C.linie,ink=v>=4&&!isBn?C.papier:C.tinte;
-   rr(x,X,y,cellW,rowH,fill,str,isBn?3:2);x.textAlign='center';x.fillStyle=v==null?C.grau:ink;x.font=F(800,38);x.fillText(v??'·',X+cellW/2,y+rowH/2+(isBn?4:13));
+   if(v!=null&&srcOf(g,k)==='guess'){x.setLineDash([10,7]);rr(x,X,y,cellW,rowH,fill,isBn?C.tinte:v>=4?C.papier:C.tinte,3);x.setLineDash([])}else rr(x,X,y,cellW,rowH,fill,str,isBn?3:2);x.textAlign='center';x.fillStyle=v==null?C.grau:ink;x.font=F(800,38);x.fillText(v??'·',X+cellW/2,y+rowH/2+(isBn?4:13));
    if(isBn){x.font=F(400,17,1);x.fillText(t('lgBn'),X+cellW/2,y+rowH/2+32)}x.textAlign='left'});
  });
  if(!gs.length){x.fillStyle=C.grau;x.font=F(400,28);x.fillText(t('noGroups'),left,top+120)}
- let lx=left;x.font=F(400,20);[[C.kuli,C.kuli,'lgGood'],[C.hell,C.linie,'lgMid'],[C.papier,C.linie,'lgLow'],[C.mark,C.tinte,'lgBn']].forEach(([f,s,k])=>{x.fillStyle=f;x.fillRect(lx,H0-112,30,22);x.strokeStyle=s;x.lineWidth=2;x.strokeRect(lx,H0-112,30,22);x.fillStyle=C.tinte;x.fillText(t(k),lx+40,H0-94);lx+=70+x.measureText(t(k)).width});
+ let lx=left;x.font=F(400,20);[[C.kuli,C.kuli,'lgGood'],[C.hell,C.linie,'lgMid'],[C.papier,C.linie,'lgLow'],[C.mark,C.tinte,'lgBn'],[C.papier,C.tinte,'lgGuess']].forEach(([f,s,k])=>{x.fillStyle=f;x.fillRect(lx,H0-112,30,22);x.strokeStyle=s;x.lineWidth=2;if(k==='lgGuess')x.setLineDash([5,4]);x.strokeRect(lx,H0-112,30,22);x.setLineDash([]);x.fillStyle=C.tinte;x.fillText(t(k),lx+40,H0-94);lx+=70+x.measureText(t(k)).width});
  foot(x);return c;
 }
 function drawPlan(){
@@ -464,7 +477,7 @@ function drawPlan(){
  newPage();
  if(!gs.length){x.font=F(400,26);x.fillStyle=C.grau;x.fillText(t('noGroups'),tx,y+40)}
  for(const g of gs){
-  const b=bottleneck(g),bn=!b?t('noBn'):b.open?t('open'):stName(b.k),ms=b&&!b.open?t('ms')[b.k]:'';
+  const b=bottleneck(g),bn=!b?t('noBn'):b.open?t('open'):stName(b.k),ms=measure(g,b);
   x.font=F(800,24);const a=wrapT(x,g.name,cols[0][1]*tw-24);x.font=F(400,24);const m=wrapT(x,ms,cols[2][1]*tw-24),n=wrapT(x,g.note,cols[3][1]*tw-10);
   const h=Math.max(a.length,m.length,n.length,1)*32+26;
   if(y+h>H0-90){foot(x);newPage()}
