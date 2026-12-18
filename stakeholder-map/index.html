@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stakeholder Map</title>
-<meta name="claude:search" content="Interactive stakeholder map (influence and interest grid) for running stakeholder analyses, in English and German. Guided mode with questions per stakeholder or free mode with drag-and-drop cards. With action plan, several maps and export as image, PDF or backup, saved only in the viewer's own browser. Plain look in white, ink and ballpoint blue.">
+<meta name="claude:search" content="Interactive stakeholder map (influence and interest grid) for running stakeholder analyses, in English and German. Four steps: project and goal, collect names, place them by drag and drop or with four questions, then plan actions. With action plan, several maps and export as image, PDF or backup, saved only in the viewer's own browser. Plain look in white, ink and ballpoint blue.">
 <meta name="description" content="Stakeholder Map: see who can slow your project down or move it forward. Part of Workbench by Svenja Gaab.">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
@@ -79,11 +79,23 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 </header>
 
 <style>
+.stepnav{border-bottom:1px solid var(--linie);padding:14px 0}
+.stepnav ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stepnav button{width:100%;min-height:56px;display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font-weight:800}
+.stepnav button:hover{border-color:var(--ink)}
+.stepnav .num{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;font:800 15px var(--sans)}
+.stepnav small{display:block;font:13px var(--mono);font-weight:400;color:var(--grau)}
+.stepnav [aria-current]{background:var(--kuli);border-color:var(--kuli);color:#fff}
+.stepnav [aria-current] small{color:#fff;opacity:.85}
+@media(max-width:700px){.stepnav ol{grid-template-columns:1fr 1fr}}
 .proj{border-bottom:1px solid var(--linie);padding:16px 0}
+.proj.on{background:var(--hell)}
 .proj .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end}
 .proj label{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
 @media(max-width:820px){.proj .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
+<nav class="stepnav"><div class="wrap"><ol id="steps"></ol></div></nav>
+
 <section class="proj">
  <div class="wrap">
   <div><label for="fProj" data-t="project"></label><input type="text" id="fProj" data-tp="projectPh"></div>
@@ -119,6 +131,15 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin:12px 0 0 32px;font-size:14px}
 .legend i{display:inline-block;width:18px;height:14px;border:2px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:6px}
 .empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--grau);text-align:center;padding:20px}
+.tray{margin:14px 0 0 32px;border:2px dashed var(--linie);border-radius:6px;padding:12px 14px}
+.tray .hint{margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:stretch;border:2px dashed var(--ink);border-radius:6px;background:var(--bg)}
+.chip .cname{border:0;background:none;padding:6px 10px;font:800 15px/1.2 var(--sans);cursor:grab;touch-action:none}
+.chip .cname.lifted{opacity:.35}
+.chip .cx{border:0;border-left:1px solid var(--linie);background:none;padding:0 10px;color:var(--grau);font-size:18px}
+.card.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.9}
+#board.drop{outline:3px solid var(--blau);outline-offset:3px}
 .sample{font:14px var(--mono);color:var(--grau);margin:8px 0 0 32px}
 </style>
 <main class="work">
@@ -135,6 +156,7 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
    <div></div>
    <div class="ax" data-t="axX"></div>
   </div>
+  <div class="tray" id="tray" hidden></div>
   <div class="legend">
    <span><i style="background:var(--kuli);border-color:var(--kuli)"></i><span data-t="h_pro"></span></span>
    <span><i></i><span data-t="h_neutral"></span></span>
@@ -147,12 +169,6 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 <style>
 #side{display:flex;flex-direction:column;gap:20px}
 .panel{border:2px solid var(--ink);border-radius:6px;padding:18px}
-.modes{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
-.modes button{min-height:64px;padding:10px 14px;border:0;background:var(--bg);text-align:left;font-weight:800}
-.modes button+button{border-left:2px solid var(--ink)}
-.modes button small{display:block;font-weight:400;font-size:14px;line-height:1.35;color:var(--grau);margin-top:2px}
-.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.modes button[aria-pressed=true] small{color:var(--bg);opacity:.8}
 .panel h2{font-size:25px;margin:4px 0 10px}
 .prog{display:flex;gap:4px;margin:6px 0 14px}
 .prog i{flex:1;height:6px;background:var(--linie);border-radius:3px}
@@ -173,7 +189,16 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 .field label,.field .flabel{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
 .res{background:var(--hell);border-radius:6px;padding:12px 14px;margin:10px 0}
 .res b{color:var(--blau)}
-.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.panel p{margin:0 0 6px}
+.panel .row+.hint{margin-top:12px}
+.think{margin-top:14px;font-size:15px}
+.think ul{margin:4px 0 0;padding-left:20px;color:var(--grau)}
+.todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--linie);padding:4px 0 6px;font-weight:800}
+.todo .btn{min-height:38px;padding:4px 12px}
+.link{border:0;background:none;padding:0;color:var(--blau);text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
+.btn:disabled{opacity:.45;cursor:default}
 </style>
  <aside id="side"></aside>
 </main>
@@ -187,8 +212,11 @@ th{text-align:left;font:14px var(--mono);color:var(--grau);font-weight:400;borde
 td{border-bottom:1px solid var(--linie);padding:10px 10px 10px 0;vertical-align:top}
 td.n{font-weight:800}
 tr.prio td.f{color:var(--blau);font-weight:800}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:var(--hell)}
+.plan.on h2{color:var(--blau)}
+td select,td input[type=text]{min-height:40px;padding:6px 8px;font-size:15px}
+td select{min-width:8.5em}
+tr.none td.f{color:var(--grau);font-style:italic}
+td.n .link{color:var(--ink);font-weight:800;text-decoration:none;border-bottom:1px dashed var(--grau)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:12px var(--mono);color:var(--grau)}.stack td:empty{display:none}}
 </style>
 <section class="plan">
@@ -226,11 +254,11 @@ de:{
  axY:'Einfluss →',axX:'Betroffenheit und Interesse →',
  q_zuf:'Zufrieden halten',q_zufS:'viel Einfluss, wenig betroffen',q_eng:'Eng einbinden',q_engS:'viel Einfluss, stark betroffen',q_beo:'Beobachten',q_beoS:'wenig Einfluss, wenig betroffen',q_inf:'Informiert halten',q_infS:'wenig Einfluss, stark betroffen',
  h_pro:'unterstützt',h_neutral:'neutral',h_kritisch:'kritisch',h_offen:'unklar',
- sampleNote:'Beispiel-Map mit erfundenem Projekt und erfundenen Einschätzungen. Leg über „Neue Map“ deine eigene an.',
- planLbl:'Maßnahmenplan',planTitle:'Wer braucht was von dir?',planIntro:'Sortiert nach Feld. Oben steht, wen du eng einbinden solltest. Klick auf eine Zeile, um das Kärtchen zu bearbeiten.',colField:'Feld',colStance:'Haltung',colNext:'Nächster Schritt',stillOpen:'noch offen',noCards:'Noch keine Kärtchen.',
+ sampleNote:'Beispiel-Map mit erfundenem Projekt und erfundenen Einschätzungen. Leg über „Neue Map“ oben deine eigene an.',
+ planLbl:'Maßnahmenplan',planTitle:'Wer braucht was von dir?',planIntro:'Sortiert nach Feld. Oben stehen die, die du eng einbinden solltest. Haltung und nächsten Schritt trägst du direkt hier ein. Klick auf einen Namen für Notiz und mehr.',colField:'Feld',colStance:'Haltung',colNext:'Nächster Schritt',stillOpen:'noch offen',noCards:'Noch keine Kärtchen.',
  saveNote:'Gespeichert wird nur in diesem Browser auf diesem Gerät. Browserdaten löschen löscht auch die Maps. Deshalb vor Ende der Sitzung über „Export“ als Sicherung speichern.',
  basis:'Grundlage: Power-Interest-Grid nach Mendelow (1981) und Ackermann & Eden (2011).',basisLink:'Frei lesbarer Artikel dazu',
- untitled:'Ohne Titel',empty:'Noch leer. Leg rechts das erste Kärtchen an.',
+ untitled:'Ohne Titel',empty:'Noch leer. In Schritt 2 sammelst du die Namen.',emptyTray:'Zieh die Namen von unten hierher.',tip_none:'Noch ohne Platz. Zieh den Namen aus der Ablage unter der Map ins passende Feld.',q_none:'noch nicht eingeordnet',
  tip_eng:'Früh und regelmäßig beteiligen. Mitentscheiden lassen, wo es geht.',
  tip_zuf:'Kurz und gezielt informieren. Vor wichtigen Entscheidungen abholen, sonst nicht mit Details belasten.',
  tip_inf:'Regelmäßig informieren und Fragen ernst nehmen. Hier kommen oft die besten Hinweise aus der Praxis.',
@@ -238,21 +266,31 @@ de:{
  critEngEd:' Hier lohnt sich der Aufwand am meisten: Einwände früh im Gespräch klären.',
  critEngRes:' Kritisch und einflussreich: Hier lohnt sich das Gespräch zuerst.',
  openRes:' Die Haltung ist noch unklar. Das ist selbst schon eine Aufgabe.',
- modeGuided:'Geführt',modeGuidedS:'Du beantwortest Fragen, das Tool setzt das Kärtchen.',modeFree:'Frei',modeFreeS:'Du legst Kärtchen an und schiebst sie selbst.',modeLbl:'Modus',
- card:'Kärtchen',fieldIs:'Feld:',who:'Wer?',stance:'Haltung',note:'Notiz',noteOpt:'Notiz (optional)',next:'Nächster Schritt',done:'Fertig',delCard:'Kärtchen löschen',moveHint:'Verschieben geht per Drag &amp; Drop auf der Map.',
+ card:'Kärtchen',fieldIs:'Feld:',who:'Wer?',stance:'Haltung',note:'Notiz',noteOpt:'Notiz (optional)',next:'Nächster Schritt',done:'Fertig',delCard:'Kärtchen löschen',moveHint:'Verschieben geht per Drag &amp; Drop auf der Map.',moveHintTray:'Steht noch in der Ablage unter der Map. Von dort auf die Map ziehen.',
  whoPh:'z. B. Teamleads Marketing',whoHint:'Funktion oder Gruppe, z. B. Teamleads Marketing. Eine einzelne Person nur, wenn sie allein den Unterschied macht. Das hält die Map übersichtlich und legt den Fokus auf Funktionen und Gruppen.',
- guided:'Geführt',qOf:(a,b)=>`Frage ${a} von ${b}`,finished:'fertig',lands:(n,f)=>`${n} landet bei „${f}“.`,
- afterHint:'Passt das Ergebnis nicht zu deiner Einschätzung? Du kannst das Kärtchen jederzeit verschieben. Wenn du es anders siehst als die Fragen, lohnt sich ein zweiter Blick: Woran liegt das?',
- nextSh:'Nächster Stakeholder',editCard:'Kärtchen bearbeiten',goOn:'Weiter',back:'Zurück',nextPh:'z. B. Kaffee nächste Woche',place:'Auf die Map setzen',
- addCard:'Kärtchen anlegen',addPh:'Wer? z. B. Teamleads Marketing',add:'Anlegen',addHint:'Das Kärtchen erscheint in der Mitte. Zieh es dorthin, wo es hingehört.',big:'Map groß zeigen',
- steps:[
-  {k:'name',q:'Wen schaust du dir an?'},
+ qOf:(a,b)=>`Frage ${a} von ${b}`,finished:'fertig',lands:(n,f)=>`${n} landet bei „${f}“.`,
+ afterHint:'Passt das nicht zu deiner Einschätzung? Verschieb das Kärtchen einfach. Und frag dich kurz, woran der Unterschied liegt.',
+ back:'Zurück',nextPh:'z. B. Kaffee nächste Woche',addPh:'Wer? z. B. Teamleads Marketing',add:'Dazu',big:'Map groß zeigen',
+ stepsLbl:'Schritte',stepNames:['Worum geht’s','Wer ist dabei','Einordnen','Was tust du'],
+ st1:'Projekt und Ziel',st1done:'erledigt',st2:n=>n===0?'noch niemand':n===1?'1 Name':`${n} Namen`,st3:(a,n)=>`${a} von ${n} auf der Map`,st4:(a,n)=>`${a} von ${n} mit Schritt`,
+ stepOf:n=>`Schritt ${n} von 4`,goStep:n=>`Weiter zu Schritt ${n}`,backStep:n=>`Zurück zu Schritt ${n}`,
+ s1Title:'Worum geht’s?',s1Text:'Trag oben Projekt und Ziel ein. Ein Satz reicht. Das Ziel hilft dir gleich bei der Frage, wer davon betroffen ist.',
+ s2Title:'Wer ist dabei?',s2Text:'Sammle erst alle Namen, ohne zu bewerten. Einfach tippen und Enter. Einordnen kommt in Schritt 3.',
+ thinkTitle:'Denk auch an:',think:['Wer entscheidet oder gibt Budget?','Wessen Arbeitsalltag ändert sich?','Wer kann bremsen, auch ohne offizielle Rolle?','Wer muss mitziehen, z. B. IT, Betriebsrat oder Externe?'],
+ s3Title:'Wo steht wer?',s3Text:'Zieh jeden Namen aus der Ablage unter der Map ins passende Feld. Unsicher? Dann beantworte vier Fragen, und das Tool setzt das Kärtchen.',
+ s3Done:'Alle Namen stehen auf der Map. Passt das Bild? Verschieben geht jederzeit.',s3None:'Noch keine Namen da. Die sammelst du in Schritt 2.',
+ askBtn:'Fragen',askNext:n=>`Weiter mit ${n}`,toTray:'Selbst einordnen',forgot:'Jemand vergessen?',
+ s4Title:'Was tust du?',s4Text:'Unten im Maßnahmenplan trägst du pro Zeile die Haltung und deinen nächsten kleinen Schritt ein. Fang oben an, da stehen die, die du eng einbinden solltest.',
+ s4Open:n=>n===1?'Ein Name hat noch keinen Platz auf der Map.':`${n} Namen haben noch keinen Platz auf der Map.`,
+ toPlan:'Zum Maßnahmenplan',s4Hint:'Haltung gesagt oder nur vermutet? Schreib es in die Notiz, per Klick auf den Namen. Fertig? Über „Export“ oben speicherst du alles als Bild, PDF oder Sicherung.',
+ trayTitle:n=>`Noch nicht eingeordnet (${n})`,trayHint2:'Hier sammeln sich die Namen. In Schritt 3 ziehst du sie auf die Map.',trayHint3:'Auf die Map ziehen. Oder antippen, dann helfen vier Fragen.',
+ chipLbl:n=>`${n}: mit Fragen einordnen`,chipDel:n=>`${n} entfernen`,loadTxtBtn:'Text laden',
+ qs:[
   {k:'stop',q:'Kann das Projekt hier verzögert oder gestoppt werden?',o:['Ja, auch allein','Ja, zusammen mit anderen','Eher kaum','Nein']},
   {k:'dec',q:'Mitsprache bei Budget, Leuten oder Prioritäten?',o:['Ja, entscheidet direkt','Redet mit','Indirekt, über andere','Nein'],hint:'Informeller Einfluss zählt auch: Auf wen hören andere?'},
   {k:'aff',q:'Wie stark ändert sich der Arbeitsalltag?',o:['Stark','Merklich','Ein bisschen','Gar nicht']},
   {k:'care',q:'Wie präsent ist das Thema schon?',o:['Sehr, es wird aktiv nachgefragt','Ist auf dem Schirm','Kaum','Gar nicht']},
-  {k:'halt',q:'Aktuelle Haltung zum Projekt?',o:['Unterstützt','Neutral','Kritisch','Weiß ich nicht'],hint:'Gesagt oder vermutet? Eine Vermutung kannst du gleich in der Notiz markieren.'},
-  {k:'next',q:'Dein nächster kleiner Schritt?'}],
+  ],
  delQ:n=>`Map „${n}“ löschen?`,delText:'Mit „Rückgängig“ holst du sie zurück, solange die Seite offen ist.',del:'Löschen',cancel:'Abbrechen',close:'Schließen',
  saveTitle:'Maps sichern',saveText:'Kopier den Text und speicher ihn als Datei, z. B. in deinem Drive. Über „Laden“ kommt er zurück.',copy:'Kopieren',copied:'Kopiert',selected:'Markiert, jetzt Strg+C',
  loadTitle:'Maps laden',loadText:'Datei auswählen oder gesicherten Text einfügen. Die Maps kommen zu den vorhandenen dazu.',file:'Datei',pickFile:'Datei auswählen',noFile:'Noch keine gewählt',orText:'oder Text einfügen',loadErr:'Das sieht nicht nach gesicherten Maps aus. Am besten die JSON-Datei nehmen, die beim Export entstanden ist.',onlySample:'In der Sicherung steckt nur die unveränderte Beispiel-Map. Die ist schon da, also gibt es nichts zu laden.',loadedTitle:'Geladen',loaded:n=>n===1?'Eine Map ist dazugekommen und jetzt ausgewählt. Wechseln geht oben im Auswahlfeld.':`${n} Maps sind dazugekommen. Die letzte ist jetzt ausgewählt, die anderen findest du oben im Auswahlfeld.`,
@@ -268,11 +306,11 @@ en:{
  axY:'Influence →',axX:'Impact and interest →',
  q_zuf:'Keep satisfied',q_zufS:'high influence, little impact',q_eng:'Manage closely',q_engS:'high influence, strongly affected',q_beo:'Monitor',q_beoS:'low influence, little impact',q_inf:'Keep informed',q_infS:'low influence, strongly affected',
  h_pro:'supportive',h_neutral:'neutral',h_kritisch:'critical',h_offen:'unclear',
- sampleNote:'Example map with a made-up project and made-up assessments. Use “New map” to create your own.',
- planLbl:'Action plan',planTitle:'Who needs what from you?',planIntro:'Sorted by field. The top rows show who to involve closely. Click a row to edit the card.',colField:'Field',colStance:'Stance',colNext:'Next step',stillOpen:'still open',noCards:'No cards yet.',
+ sampleNote:'Example map with a made-up project and made-up assessments. Use “New map” at the top to create your own.',
+ planLbl:'Action plan',planTitle:'Who needs what from you?',planIntro:'Sorted by field. The top rows show who to involve closely. Enter stance and next step right here. Click a name for notes and more.',colField:'Field',colStance:'Stance',colNext:'Next step',stillOpen:'still open',noCards:'No cards yet.',
  saveNote:'Everything is saved only in this browser on this device. Clearing browser data also deletes the maps. So save a backup via “Export” before you end your session.',
  basis:'Based on the power-interest grid by Mendelow (1981) and Ackermann & Eden (2011).',basisLink:'Free article on it',
- untitled:'Untitled',empty:'Still empty. Add the first card on the right.',
+ untitled:'Untitled',empty:'Still empty. You collect the names in step 2.',emptyTray:'Drag the names from below onto the map.',tip_none:'No place yet. Drag the name from the tray below the map into the right field.',q_none:'not placed yet',
  tip_eng:'Involve them early and regularly. Let them co-decide where possible.',
  tip_zuf:'Inform them briefly and to the point. Bring them on board before key decisions, otherwise spare them the details.',
  tip_inf:'Keep them informed regularly and take their questions seriously. The best hints from practice often come from here.',
@@ -280,21 +318,31 @@ en:{
  critEngEd:' This is where the effort pays off most: address objections early, in conversation.',
  critEngRes:' Critical and influential: start your conversations here.',
  openRes:' The stance is still unclear. That is a task in itself.',
- modeGuided:'Guided',modeGuidedS:'You answer questions, the tool places the card.',modeFree:'Free',modeFreeS:'You add cards and move them yourself.',modeLbl:'Mode',
- card:'Card',fieldIs:'Field:',who:'Who?',stance:'Stance',note:'Note',noteOpt:'Note (optional)',next:'Next step',done:'Done',delCard:'Delete card',moveHint:'Move it by drag and drop on the map.',
+ card:'Card',fieldIs:'Field:',who:'Who?',stance:'Stance',note:'Note',noteOpt:'Note (optional)',next:'Next step',done:'Done',delCard:'Delete card',moveHint:'Move it by drag and drop on the map.',moveHintTray:'Still in the tray below the map. Drag it from there onto the map.',
  whoPh:'e.g. Marketing team leads',whoHint:'A function or group, e.g. Marketing team leads. A single person only if they alone make the difference. This keeps the map clear and puts the focus on functions and groups.',
- guided:'Guided',qOf:(a,b)=>`Question ${a} of ${b}`,finished:'done',lands:(n,f)=>`${n} lands in “${f}”.`,
- afterHint:'Doesn’t the result match your assessment? You can move the card at any time. If you see it differently than the questions do, take a second look: why is that?',
- nextSh:'Next stakeholder',editCard:'Edit card',goOn:'Next',back:'Back',nextPh:'e.g. coffee next week',place:'Place on the map',
- addCard:'Add card',addPh:'Who? e.g. Marketing team leads',add:'Add',addHint:'The card appears in the middle. Drag it to where it belongs.',big:'Show map large',
- steps:[
-  {k:'name',q:'Who are you looking at?'},
+ qOf:(a,b)=>`Question ${a} of ${b}`,finished:'done',lands:(n,f)=>`${n} lands in “${f}”.`,
+ afterHint:'Doesn’t that match your view? Just move the card. And ask yourself briefly where the difference comes from.',
+ back:'Back',nextPh:'e.g. coffee next week',addPh:'Who? e.g. Marketing team leads',add:'Add',big:'Show map large',
+ stepsLbl:'Steps',stepNames:['What it’s about','Who’s involved','Place them','What you do'],
+ st1:'Project and goal',st1done:'done',st2:n=>n===0?'nobody yet':n===1?'1 name':`${n} names`,st3:(a,n)=>`${a} of ${n} on the map`,st4:(a,n)=>`${a} of ${n} with a step`,
+ stepOf:n=>`Step ${n} of 4`,goStep:n=>`On to step ${n}`,backStep:n=>`Back to step ${n}`,
+ s1Title:'What is it about?',s1Text:'Enter the project and goal at the top. One sentence is enough. The goal helps you in a moment with the question of who is affected.',
+ s2Title:'Who’s involved?',s2Text:'First collect all names, without judging. Just type and press Enter. Placing them comes in step 3.',
+ thinkTitle:'Also think of:',think:['Who decides or controls the budget?','Whose day-to-day work changes?','Who can slow things down, even without an official role?','Who needs to come along, e.g. IT, works council or externals?'],
+ s3Title:'Who stands where?',s3Text:'Drag each name from the tray below the map into the right field. Not sure? Answer four questions and the tool places the card.',
+ s3Done:'All names are on the map. Does the picture fit? You can move cards at any time.',s3None:'No names yet. You collect them in step 2.',
+ askBtn:'Questions',askNext:n=>`Go on with ${n}`,toTray:'Place them myself',forgot:'Forgot someone?',
+ s4Title:'What do you do?',s4Text:'In the action plan below, enter the stance and your next small step for each row. Start at the top, those are the ones to involve closely.',
+ s4Open:n=>n===1?'One name has no place on the map yet.':`${n} names have no place on the map yet.`,
+ toPlan:'Go to action plan',s4Hint:'Stance said out loud or just assumed? Put it in the note, by clicking the name. Done? “Export” at the top saves everything as image, PDF or backup.',
+ trayTitle:n=>`Not placed yet (${n})`,trayHint2:'Names collect here. In step 3 you drag them onto the map.',trayHint3:'Drag onto the map. Or tap, then four questions help.',
+ chipLbl:n=>`${n}: place with questions`,chipDel:n=>`Remove ${n}`,loadTxtBtn:'Load text',
+ qs:[
   {k:'stop',q:'Can the project be delayed or stopped from here?',o:['Yes, even alone','Yes, together with others','Hardly','No']},
   {k:'dec',q:'A say in budget, people or priorities?',o:['Yes, decides directly','Has a say','Indirectly, through others','No'],hint:'Informal influence counts too: who do others listen to?'},
   {k:'aff',q:'How much does day-to-day work change?',o:['A lot','Noticeably','A little','Not at all']},
   {k:'care',q:'How present is the topic already?',o:['Very, people actively ask','It’s on the radar','Barely','Not at all']},
-  {k:'halt',q:'Current stance on the project?',o:['Supportive','Neutral','Critical','Don’t know'],hint:'Said or assumed? You can flag an assumption in the note in the next step.'},
-  {k:'next',q:'Your next small step?'}],
+  ],
  delQ:n=>`Delete map “${n}”?`,delText:'“Undo” brings it back as long as the page is open.',del:'Delete',cancel:'Cancel',close:'Close',
  saveTitle:'Back up maps',saveText:'Copy the text and save it as a file, e.g. in your cloud drive. “Load” brings it back.',copy:'Copy',copied:'Copied',selected:'Selected, now press Ctrl+C',
  loadTitle:'Load maps',loadText:'Choose a file or paste a saved text. The maps are added to the ones you already have.',file:'File',pickFile:'Choose file',noFile:'None chosen yet',orText:'or paste text',loadErr:'This doesn’t look like saved maps. Best use the JSON file the export created.',onlySample:'This backup only holds the unchanged example map. You already have that one, so there is nothing to load.',loadedTitle:'Loaded',loaded:n=>n===1?'One map was added and is now selected. Switch maps in the dropdown at the top.':`${n} maps were added. The last one is now selected, find the others in the dropdown at the top.`,
@@ -318,8 +366,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const HALTS=['pro','neutral','kritisch','offen'];
 const halt=k=>t('h_'+k);
 const feldName=f=>t('q_'+f);
-const feld=it=>it.y>=50?(it.x>=50?'eng':'zuf'):(it.x>=50?'inf':'beo');
-const ORDER=['eng','zuf','inf','beo'];
+const feld=it=>it.unplaced?'none':it.y>=50?(it.x>=50?'eng':'zuf'):(it.x>=50?'inf':'beo');
+const ORDER=['eng','zuf','inf','beo','none'];
 
 const EX={
  de:{projekt:'Beispiel: Marketing und Sales werden Commercial',ziel:'Commercial arbeitet als ein Bereich mit gemeinsamen Zielen.',items:[
@@ -347,8 +395,8 @@ const EX={
   ['Sales employees','',''],
   ['External agency','Has only worked with Marketing so far.','']]}};
 const EXPOS=[[60,84,'pro'],[87,86,'kritisch'],[72,70,'pro'],[42,70,'neutral'],[22,60,'neutral'],[89,57,'offen'],[66,56,'neutral'],[38,42,'pro'],[90,30,'kritisch'],[72,20,'neutral'],[24,16,'offen']];
-const example=()=>{const e=EX[LANG];return{id:uid(),sample:4,lang:LANG,projekt:e.projekt,ziel:e.ziel,items:e.items.map(([name,notiz,schritt],i)=>({id:uid(),name,notiz,schritt,x:EXPOS[i][0],y:EXPOS[i][1],haltung:EXPOS[i][2]}))}};
-const blank=()=>({id:uid(),projekt:'',ziel:'',items:[]});
+const example=()=>{const e=EX[LANG];return{id:uid(),sample:4,lang:LANG,step:4,projekt:e.projekt,ziel:e.ziel,items:e.items.map(([name,notiz,schritt],i)=>({id:uid(),name,notiz,schritt,x:EXPOS[i][0],y:EXPOS[i][1],haltung:EXPOS[i][2]}))}};
+const blank=()=>({id:uid(),projekt:'',ziel:'',items:[],step:1});
 const fixSamples=()=>{S.maps=S.maps.map(m=>m.sample&&(m.sample!==4||m.lang!==LANG)?example():m)};
 
 let S;
@@ -385,9 +433,9 @@ function renderTop(){
 
 /* ---------- Board ---------- */
 function renderBoard(){
- const items=M().items;
+ const items=M().items.filter(i=>!i.unplaced),open=M().items.length-items.length;
  $('cards').innerHTML=items.map(it=>`<button class="card h-${it.haltung}${it.id===sel?' sel':''}" data-id="${esc(it.id)}" style="left:${it.x}%;top:${100-it.y}%" aria-label="${esc(it.name)}, ${halt(it.haltung)}, ${feldName(feld(it))}">${esc(it.name)}<small>${halt(it.haltung)}</small></button>`).join('')
-  +(items.length?'':`<div class="empty">${t('empty')}</div>`);
+  +(items.length?'':`<div class="empty">${open?t('emptyTray'):t('empty')}</div>`);
  layoutBoard();
 }
 
@@ -411,10 +459,22 @@ function layoutBoard(){
  settle(L,W,H,top,bot,8).forEach(b=>{b.el.style.left=(b.cx/W*100)+'%';b.el.style.top=(b.cy/H*100)+'%'});
 }
 
-/* ---------- Seitenleiste ---------- */
-const STEPS=()=>t('steps');
+/* ---------- Schritte ---------- */
+const QS=()=>t('qs');
 const whoHint=()=>`<p class="hint">${t('whoHint')}</p>`;
 const tip=(f,it,res)=>t('tip_'+f)+(it.haltung==='kritisch'&&f==='eng'?t(res?'critEngRes':'critEngEd'):'')+(res&&it.haltung==='offen'?t('openRes'):'');
+const curStep=()=>{const m=M();return [1,2,3,4].includes(m.step)?m.step:(m.items.length?4:1)};
+const setStep=(n,nav)=>{M().step=n;W={step:0,a:{}};sel=null;store();render();if(nav)$('steps').querySelector('[aria-current]')?.focus();else{if(n===1)$('fProj').focus();else focusSide()}};
+const counts=()=>{const its=M().items,pl=its.filter(i=>!i.unplaced);return{n:its.length,pl:pl.length,open:its.length-pl.length,next:its.filter(i=>i.schritt.trim()).length}};
+
+function renderSteps(){
+ const c=counts(),s=curStep(),m=M();
+ const st=[m.projekt.trim()?t('st1done'):t('st1'),t('st2')(c.n),c.n?t('st3')(c.pl,c.n):'',c.n?t('st4')(c.next,c.n):''];
+ $('steps').innerHTML=t('stepNames').map((nm,i)=>`<li><button data-step="${i+1}"${s===i+1?' aria-current="step"':''}><span class="num">${i+1}</span><span class="nm">${nm}<small>${st[i]}</small></span></button></li>`).join('');
+ document.querySelector('.stepnav').setAttribute('aria-label',t('stepsLbl'));
+ document.querySelector('.proj').classList.toggle('on',s===1);
+ document.querySelector('.plan').classList.toggle('on',s===4);
+}
 
 function editor(){
  const it=M().items.find(i=>i.id===sel);if(!it)return'';
@@ -426,82 +486,115 @@ function editor(){
  <div class="field"><label for="eNotiz">${t('note')}</label><textarea id="eNotiz" rows="2">${esc(it.notiz)}</textarea></div>
  <div class="field"><label for="eSchritt">${t('next')}</label><input type="text" id="eSchritt" value="${esc(it.schritt)}"></div>
  <div class="row"><button class="btn" id="eClose">${t('done')}</button><button class="btn ghost" id="eDel">${t('delCard')}</button></div>
- <p class="hint">${t('moveHint')}</p></div>`;
+ <p class="hint">${it.unplaced?t('moveHintTray'):t('moveHint')}</p></div>`;
 }
 
-function wizard(){
- const ST=STEPS(),n=ST.length,s=W.step;
- const prog=`<div class="prog">${ST.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+const head4=(n,title)=>`<div class="lbl">${t('stepOf')(n)}</div><h2>${title}</h2>`;
+const addBox=(ph)=>`<div class="add"><input type="text" id="fAdd" placeholder="${esc(ph)}" aria-label="${esc(t('who'))}"><button class="btn pri" id="fAddB">${t('add')}</button></div>`;
+
+/* Fragen für ein einzelnes Kärtchen */
+function questions(){
+ const it=M().items.find(i=>i.id===W.id);
+ if(!it){W={step:0,a:{}};return step3()}
+ const ST=QS(),n=ST.length,s=W.step;
  if(s>=n){
-  const it=M().items.find(i=>i.id===W.done);
-  if(!it){W={step:0,a:{}};return wizard()}
-  const f=feld(it);
-  return `<div class="panel"><div class="lbl">${t('guided')} · ${t('finished')}</div><h2>${t('lands')(esc(it.name),feldName(f))}</h2>
-  <div class="res">${tip(f,it,true)}</div>
-  <p class="hint">${t('afterHint')}</p>
-  <div class="row"><button class="btn pri" id="wAgain">${t('nextSh')}</button><button class="btn ghost" id="wEdit">${t('editCard')}</button></div></div>`;
+  const f=feld(it),nx=M().items.find(i=>i.unplaced);
+  return `<div class="panel"><div class="lbl">${t('stepOf')(3)} · ${t('finished')}</div><h2>${t('lands')(esc(it.name),feldName(f))}</h2>
+  <div class="res">${tip(f,it,true)}</div><p class="hint">${t('afterHint')}</p>
+  <div class="row">${nx?`<button class="btn pri" id="qNext" data-id="${esc(nx.id)}">${t('askNext')(esc(nx.name))}</button>`:''}<button class="btn${nx?' ghost':' pri'}" id="qDone">${nx?t('toTray'):t('goStep')(4)}</button></div></div>`;
  }
- const st=ST[s];let body='';
- if(st.k==='name')body=`<div class="field"><label for="wName">${t('who')}</label><input type="text" id="wName" placeholder="${esc(t('whoPh'))}" value="${esc(W.a.name||'')}"></div>${whoHint()}<div class="row"><button class="btn pri" id="wNext">${t('goOn')}</button></div>`;
- else if(st.k==='next')body=`<div class="field"><label for="wNotiz">${t('noteOpt')}</label><textarea id="wNotiz" rows="2">${esc(W.a.notiz||'')}</textarea></div><div class="field"><label for="wSchritt">${t('next')}</label><input type="text" id="wSchritt" placeholder="${esc(t('nextPh'))}" value="${esc(W.a.schritt||'')}"></div><div class="row"><button class="btn pri" id="wFin">${t('place')}</button></div>`;
- else body=`<div class="opts">${st.o.map((txt,i)=>`<button data-o="${i}"${String(W.a[st.k])===String(VALS[st.k][i])?' style="border-color:var(--blau)"':''}>${txt}</button>`).join('')}</div>`;
- return `<div class="panel"><div class="lbl">${t('guided')} · ${t('qOf')(s+1,n)}</div>${prog}${W.a.name&&s>0?`<div class="who">${esc(W.a.name)}</div>`:''}<h2>${st.q}</h2>${body}${st.hint?`<p class="hint">${st.hint}</p>`:''}${s>0?`<div class="row"><button class="btn ghost" id="wBack">${t('back')}</button></div>`:''}</div>`;
+ const st=ST[s];
+ const prog=`<div class="prog">${ST.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+ return `<div class="panel"><div class="lbl">${t('stepOf')(3)} · ${t('qOf')(s+1,n)}</div>${prog}<div class="who">${esc(it.name)}</div><h2>${st.q}</h2>
+ <div class="opts">${st.o.map((txt,i)=>`<button data-o="${i}"${W.a[st.k]===VALS[st.k][i]?' style="border-color:var(--blau)"':''}>${txt}</button>`).join('')}</div>
+ ${st.hint?`<p class="hint">${st.hint}</p>`:''}
+ <div class="row">${s>0?`<button class="btn ghost" id="qBack">${t('back')}</button>`:''}<button class="btn ghost" id="qCancel">${t('cancel')}</button></div></div>`;
 }
 
-function free(){
- return `<div class="panel"><h2>${t('addCard')}</h2>
- <div class="add"><input type="text" id="fAdd" placeholder="${esc(t('addPh'))}" aria-label="${esc(t('who'))}"><button class="btn pri" id="fAddB">${t('add')}</button></div>
- ${whoHint()}<p class="hint">${t('addHint')}</p>
+function step1(){
+ return `<div class="panel">${head4(1,t('s1Title'))}<p>${t('s1Text')}</p>
+ <div class="row"><button class="btn pri" id="goNext">${t('goStep')(2)}</button></div></div>`;
+}
+function step2(){
+ const c=counts();
+ return `<div class="panel">${head4(2,t('s2Title'))}<p>${t('s2Text')}</p>
+ ${addBox(t('addPh'))}${whoHint()}
+ <div class="think"><b>${t('thinkTitle')}</b><ul>${t('think').map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="row"><button class="btn${c.n?' pri':''}" id="goNext"${c.n?'':' disabled'}>${t('goStep')(3)}</button></div></div>`;
+}
+function step3(){
+ const c=counts();
+ if(W.id)return questions();
+ if(!c.n)return `<div class="panel">${head4(3,t('s3Title'))}<p>${t('s3None')}</p><div class="row"><button class="btn pri" data-go="2">${t('backStep')(2)}</button></div></div>`;
+ const open=M().items.filter(i=>i.unplaced);
+ return `<div class="panel">${head4(3,t('s3Title'))}
+ ${open.length?`<p>${t('s3Text')}</p><ul class="todo">${open.map(i=>`<li><span>${esc(i.name)}</span><button class="btn ghost" data-ask="${esc(i.id)}">${t('askBtn')}</button></li>`).join('')}</ul>`
+ :`<p>${t('s3Done')}</p><div class="row"><button class="btn pri" id="goNext">${t('goStep')(4)}</button></div>`}
+ <div class="field"><span class="flabel">${t('forgot')}</span>${addBox(t('addPh'))}</div>
  <div class="row"><button class="btn ghost" id="fFull">${t('big')}</button></div></div>`;
 }
-
+function step4(){
+ const c=counts();
+ return `<div class="panel">${head4(4,t('s4Title'))}<p>${t('s4Text')}</p>
+ ${c.open?`<p class="hint">${t('s4Open')(c.open)} <button class="link" data-go="3">${t('backStep')(3)}</button></p>`:''}
+ <div class="row"><button class="btn pri" id="toPlan">${t('toPlan')}</button></div>
+ <p class="hint">${t('s4Hint')}</p></div>`;
+}
 function renderSide(){
- const g=S.mode==='gef';
- $('side').innerHTML=`<div class="modes" role="group" aria-label="${t('modeLbl')}"><button id="mGef" aria-pressed="${g}">${t('modeGuided')}<small>${t('modeGuidedS')}</small></button><button id="mFrei" aria-pressed="${!g}">${t('modeFree')}<small>${t('modeFreeS')}</small></button></div>`+editor()+(g?wizard():free());
+ const s=curStep();
+ $('side').innerHTML=editor()+[step1,step2,step3,step4][s-1]();
+}
+
+/* ---------- Ablage für noch nicht eingeordnete Namen ---------- */
+function renderTray(){
+ const open=M().items.filter(i=>i.unplaced),s=curStep();
+ $('tray').hidden=!open.length;
+ if(!open.length){$('tray').innerHTML='';return}
+ $('tray').innerHTML=`<div class="lbl">${t('trayTitle')(open.length)}</div><p class="hint">${s<3?t('trayHint2'):t('trayHint3')}</p>
+ <div class="chips">${open.map(i=>`<span class="chip"><button class="cname" data-id="${esc(i.id)}" aria-label="${esc(t('chipLbl')(i.name))}">${esc(i.name)}</button><button class="cx" data-del="${esc(i.id)}" aria-label="${esc(t('chipDel')(i.name))}">×</button></span>`).join('')}</div>`;
 }
 
 /* ---------- Plan ---------- */
 const sorted=()=>[...M().items].sort((a,b)=>ORDER.indexOf(feld(a))-ORDER.indexOf(feld(b))||b.y-a.y);
 function renderPlan(){
  const its=sorted();
- $('planBody').innerHTML=its.length?its.map(it=>{const f=feld(it);return `<tr class="${f==='eng'?'prio':''}" data-id="${esc(it.id)}"><td class="n">${esc(it.name)}</td><td class="f">${feldName(f)}</td><td>${halt(it.haltung)}</td><td>${esc(it.schritt)||`<span style="color:var(--grau)">${t('stillOpen')}</span>`}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--grau)">${t('noCards')}</td></tr>`;
+ $('planBody').innerHTML=its.length?its.map(it=>{const f=feld(it);return `<tr class="${f==='eng'?'prio':''}${f==='none'?' none':''}"><td class="n"><button class="link" data-edit="${esc(it.id)}">${esc(it.name)}</button></td><td class="f">${feldName(f)}</td><td><select data-halt="${esc(it.id)}" aria-label="${esc(t('stance')+': '+it.name)}">${HALTS.map(k=>`<option value="${k}"${k===it.haltung?' selected':''}>${halt(k)}</option>`).join('')}</select></td><td><input type="text" data-next="${esc(it.id)}" value="${esc(it.schritt)}" placeholder="${esc(t('nextPh'))}" aria-label="${esc(t('next')+': '+it.name)}"></td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--grau)">${t('noCards')}</td></tr>`;
 }
 
-function render(){renderTop();renderBoard();renderSide();renderPlan()}
+function render(){renderTop();renderSteps();renderBoard();renderTray();renderSide();renderPlan()}
 
 /* ---------- Aktionen ---------- */
 const spread=()=>Math.round(Math.random()*8-4);
 const clamp=v=>Math.max(4,Math.min(96,v));
-function addItem(p){snap();const it={id:uid(),name:'',x:50,y:50,haltung:'neutral',notiz:'',schritt:'',...p};M().items.push(it);delete M().sample;return it}
+function addItem(p){snap();const it={id:uid(),name:'',x:50,y:50,haltung:'offen',notiz:'',schritt:'',...p};M().items.push(it);delete M().sample;return it}
+function addName(){const inp=$('fAdd'),n=inp.value.trim();if(!n){inp.focus();return}addItem({name:n,unplaced:true});save();$('fAdd')?.focus()}
+function place(it,x,y){it.x=clamp(Math.round(x));it.y=clamp(Math.round(y));delete it.unplaced;delete M().sample}
+function startAsk(id){W={id,step:0,a:{}};sel=null;M().step=3;store();render();focusSide()}
 
-function finishWizard(){
- const a=W.a;
- const it=addItem({name:a.name,x:clamp((a.aff+a.care)/2+spread()),y:clamp((a.stop+a.dec)/2+spread()),haltung:a.halt,notiz:a.notiz||'',schritt:a.schritt||''});
- W={step:STEPS().length,a:{},done:it.id};sel=null;save();
-}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)setStep(+b.dataset.step,true)});
 
 $('side').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const id=b.id;
- if(b.dataset.o!==undefined){const st=STEPS()[W.step];W.a[st.k]=VALS[st.k][+b.dataset.o];W.step++;renderSide();focusSide();return}
- if(id==='mGef'||id==='mFrei'){S.mode=id==='mGef'?'gef':'frei';save();return}
- if(id==='wNext'){const n=$('wName').value.trim();if(!n){$('wName').focus();return}W.a.name=n;W.step++;renderSide();focusSide();return}
- if(id==='wBack'){W.step=Math.max(0,W.step-1);renderSide();focusSide();return}
- if(id==='wFin'){W.a.notiz=$('wNotiz').value.trim();W.a.schritt=$('wSchritt').value.trim();finishWizard();return}
- if(id==='wAgain'){W={step:0,a:{}};renderSide();$('wName')?.focus();return}
- if(id==='wEdit'){sel=W.done;W={step:0,a:{}};render();return}
- if(id==='fAddB'){const n=$('fAdd').value.trim();if(!n){$('fAdd').focus();return}const it=addItem({name:n,x:50+spread(),y:50+spread()});sel=it.id;save();$('fAdd')?.focus();return}
+ if(b.dataset.o!==undefined){const st=QS()[W.step];W.a[st.k]=VALS[st.k][+b.dataset.o];W.step++;
+  if(W.step>=QS().length){const it=M().items.find(i=>i.id===W.id);if(it){snap();place(it,(W.a.aff+W.a.care)/2+spread(),(W.a.stop+W.a.dec)/2+spread());save()}}
+  else renderSide();focusSide();return}
+ if(b.dataset.go){setStep(+b.dataset.go);return}
+ if(b.dataset.ask){startAsk(b.dataset.ask);return}
+ if(id==='goNext'){setStep(curStep()+1);return}
+ if(id==='qBack'){W.step=Math.max(0,W.step-1);renderSide();focusSide();return}
+ if(id==='qCancel'||id==='qDone'){const last=id==='qDone'&&!M().items.some(i=>i.unplaced);W={step:0,a:{}};if(last)setStep(4);else{render();focusSide()}return}
+ if(id==='qNext'){startAsk(b.dataset.id);return}
+ if(id==='fAddB'){addName();return}
+ if(id==='toPlan'){const f=document.querySelector('#planBody input');document.querySelector('.plan').scrollIntoView({behavior:'smooth'});f?.focus({preventScroll:true});return}
  if(id==='fFull'){const w=$('bwrap');try{(w.requestFullscreen?w.requestFullscreen():Promise.reject()).catch(()=>w.scrollIntoView({behavior:'smooth'}))}catch(err){w.scrollIntoView()}return}
  if(id==='eClose'){sel=null;render();return}
  if(id==='eDel'){snap();M().items=M().items.filter(i=>i.id!==sel);sel=null;save();return}
 });
-function focusSide(){const f=$('side').querySelector('.panel:last-child input,.panel:last-child .opts button');f?.focus()}
+function focusSide(){const f=$('side').querySelector('.panel:last-child .opts button,.panel:last-child .btn.pri,.panel:last-child input');f?.focus()}
 
 $('side').addEventListener('keydown',e=>{
- if(e.key!=='Enter')return;
- if(e.target.id==='wName'){e.preventDefault();$('wNext').click()}
- if(e.target.id==='wSchritt'){e.preventDefault();$('wFin').click()}
- if(e.target.id==='fAdd'){e.preventDefault();$('fAddB').click()}
+ if(e.key==='Enter'&&e.target.id==='fAdd'){e.preventDefault();addName()}
 });
 $('side').addEventListener('change',e=>{
  if(e.target.id==='eHalt'){snap();edit('haltung',e.target.value);save()}
@@ -510,11 +603,51 @@ let typed=false;
 $('side').addEventListener('input',e=>{
  const map={eName:'name',eNotiz:'notiz',eSchritt:'schritt'};const k=map[e.target.id];if(!k)return;
  if(!typed){snap();typed=true}
- edit(k,e.target.value);store();renderBoard();renderPlan();renderTop();
+ edit(k,e.target.value);store();renderBoard();renderTray();renderPlan();renderTop();renderSteps();
  if(k==='name'){const h=$('ed')?.querySelector('h2');if(h)h.textContent=e.target.value}
 });
 $('side').addEventListener('focusout',()=>{typed=false});
 function edit(k,v){const it=M().items.find(i=>i.id===sel);if(it){it[k]=v;delete M().sample}}
+
+/* Maßnahmenplan direkt bearbeiten */
+const byId=id=>M().items.find(i=>i.id===id);
+$('planBody').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;sel=b.dataset.edit;render();$('ed')?.scrollIntoView({behavior:'smooth',block:'nearest'});$('eName')?.focus({preventScroll:true})});
+$('planBody').addEventListener('change',e=>{const id=e.target.dataset.halt;if(!id)return;const it=byId(id);if(!it)return;snap();it.haltung=e.target.value;delete M().sample;store();renderBoard();renderSide()});
+let typedP=false;
+$('planBody').addEventListener('input',e=>{const id=e.target.dataset.next;if(!id)return;const it=byId(id);if(!it)return;if(!typedP){snap();typedP=true}it.schritt=e.target.value;delete M().sample;store();renderSteps();if(sel===id&&$('eSchritt'))$('eSchritt').value=it.schritt});
+$('planBody').addEventListener('focusout',()=>{typedP=false});
+$('planBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.next){e.preventDefault();const all=[...document.querySelectorAll('#planBody input')];all[all.indexOf(e.target)+1]?.focus()}});
+
+/* Ablage: antippen für Fragen, ziehen auf die Map, x zum Entfernen */
+let tdrag=null;
+$('tray').addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');if(d){snap();M().items=M().items.filter(i=>i.id!==d.dataset.del);save();return}
+});
+$('tray').addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.cname');if(!c||e.button>0)return;
+ tdrag={id:c.dataset.id,src:c,x0:e.clientX,y0:e.clientY,ghost:null};c.setPointerCapture(e.pointerId);
+});
+$('tray').addEventListener('pointermove',e=>{
+ if(!tdrag)return;
+ if(!tdrag.ghost){if(Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)<5)return;
+  const g=document.createElement('div');g.className='card h-offen ghost';g.textContent=tdrag.src.textContent;document.body.appendChild(g);tdrag.ghost=g;tdrag.src.classList.add('lifted')}
+ tdrag.ghost.style.left=e.clientX+'px';tdrag.ghost.style.top=e.clientY+'px';
+ const r=$('board').getBoundingClientRect(),inB=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+ $('board').classList.toggle('drop',inB);
+});
+const endT=e=>{
+ if(!tdrag)return;const d=tdrag;tdrag=null;$('board').classList.remove('drop');
+ if(!d.ghost){if(e.type==='pointerup')startAsk(d.id);return}
+ d.ghost.remove();d.src.classList.remove('lifted');
+ const r=$('board').getBoundingClientRect();
+ if(e.type==='pointerup'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+  const it=byId(d.id);if(!it)return;snap();place(it,(e.clientX-r.left)/r.width*100,100-(e.clientY-r.top)/r.height*100);
+  if(curStep()<3)M().step=3;sel=it.id;W={step:0,a:{}};save();
+ }
+};
+$('tray').addEventListener('pointerup',endT);
+$('tray').addEventListener('pointercancel',endT);
+$('tray').addEventListener('keydown',e=>{const c=e.target.closest('.cname');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();startAsk(c.dataset.id)}});
 
 /* Drag & Drop */
 let drag=null;
@@ -545,12 +678,11 @@ $('cards').addEventListener('keydown',e=>{
  document.querySelector(`.card[data-id="${CSS.escape(it.id)}"]`)?.focus();
 });
 
-$('planBody').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;sel=r.dataset.id;render();$('ed')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
 
 /* Kopf */
 $('mapSel').addEventListener('change',e=>{S.cur=+e.target.value;sel=null;W={step:0,a:{}};save()});
 $('bNew').addEventListener('click',()=>{snap();S.maps.push(blank());S.cur=S.maps.length-1;sel=null;W={step:0,a:{}};save();$('fProj').focus()});
-$('fProj').addEventListener('input',e=>{M().projekt=e.target.value;delete M().sample;store();renderTop()});
+$('fProj').addEventListener('input',e=>{M().projekt=e.target.value;delete M().sample;store();renderTop();renderSteps()});
 $('fZiel').addEventListener('input',e=>{M().ziel=e.target.value;delete M().sample;store()});
 $('bUndo').addEventListener('click',doUndo);
 function doUndo(){const p=undo.pop();if(!p)return;S=JSON.parse(p);sel=null;$('bUndo').disabled=!undo.length;save()}
@@ -589,7 +721,7 @@ $('bExp').addEventListener('click',async()=>{
   $('dTxt').value=data;
  });
 });
-$('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t('loadText')}</p><div class="field"><span class="flabel">${t('file')}</span><div class="filepick"><input type="file" id="dFile" class="filein" accept=".json,application/json,text/plain"><label class="btn" for="dFile">${t('pickFile')}</label><span id="dFname">${t('noFile')}</span></div></div><div class="field"><label for="dIn">${t('orText')}</label><textarea id="dIn"></textarea></div><p class="hint" id="dErr"></p><div class="row"><button class="btn pri" id="dLoad">${t('load')}</button><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
+$('bImp').addEventListener('click',()=>openDlg(`<h2>${t('loadTitle')}</h2><p>${t('loadText')}</p><div class="field"><span class="flabel">${t('file')}</span><div class="filepick"><input type="file" id="dFile" class="filein" accept=".json,application/json,text/plain"><label class="btn" for="dFile">${t('pickFile')}</label><span id="dFname">${t('noFile')}</span></div></div><div class="field"><label for="dIn">${t('orText')}</label><textarea id="dIn"></textarea><div class="row"><button class="btn" id="dLoad">${t('loadTxtBtn')}</button></div></div><p class="hint" id="dErr"></p><div class="row"><button class="btn ghost" data-close>${t('cancel')}</button></div>`));
 
 /* Sicherung lesen, auch wenn sie durch Kopieren gelitten hat (BOM, Text drumherum, typografische Anführungszeichen) */
 function parseBackup(txt){
@@ -608,7 +740,7 @@ function importText(txt){
   const maps=all.filter(m=>m&&!m.sample);
   if(!maps.length){$('dErr').textContent=t('onlySample');return}
   snap();
-  maps.forEach(m=>S.maps.push({id:uid(),projekt:String(m.projekt||''),ziel:String(m.ziel||''),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(Number.isFinite(+i.x)?+i.x:50),y:clamp(Number.isFinite(+i.y)?+i.y:50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||'')}))}));
+  maps.forEach(m=>S.maps.push({id:uid(),projekt:String(m.projekt||''),ziel:String(m.ziel||''),...([1,2,3,4].includes(m.step)?{step:m.step}:{}),items:(m.items||[]).map(i=>({id:uid(),name:String(i.name||''),x:clamp(Number.isFinite(+i.x)?+i.x:50),y:clamp(Number.isFinite(+i.y)?+i.y:50),haltung:HALTS.includes(i.haltung)?i.haltung:'offen',notiz:String(i.notiz||''),schritt:String(i.schritt||''),...(i.unplaced?{unplaced:true}:{})}))}));
   S.cur=S.maps.length-1;sel=null;save();
   openDlg(`<h2>${t('loadedTitle')}</h2><p>${t('loaded')(maps.length)}</p><div class="row">${closeBtn()}</div>`);
  }catch(e){$('dErr').textContent=t('loadErr')}
@@ -624,7 +756,7 @@ dlg.addEventListener('click',async e=>{
  const id=e.target.id;
  if(id==='dDel'){snap();S.maps.splice(S.cur,1);if(!S.maps.length)S.maps.push(blank());S.cur=0;sel=null;save();dlg.close()}
  if(id==='dCopy'){try{await navigator.clipboard.writeText($('dTxt').value);e.target.textContent=t('copied')}catch(err){$('dTxt').select();e.target.textContent=t('selected')}}
- if(id==='dLoad'){const f=$('dFile').files[0];if(f)importText(await f.text());else importText($('dIn').value)}
+ if(id==='dLoad'){if(!$('dIn').value.trim()){$('dIn').focus();return}importText($('dIn').value)}
 });
 
 /* ---------- Bild und PDF ---------- */
@@ -655,7 +787,7 @@ function drawMap(){
  x.strokeStyle=C.tinte;x.lineWidth=3;x.strokeRect(mx,my,mw,mh);
  x.fillStyle=C.grau;x.font=F(400,22,1);x.textAlign='center';x.fillText(t('axX'),mx+mw/2,my+mh+40);
  x.save();x.translate(mx-30,my+mh/2);x.rotate(-Math.PI/2);x.fillText(t('axY'),0,0);x.restore();x.textAlign='left';
- const B=M().items.map(it=>{x.font=F(800,24);const L=wrapT(x,it.name,250,3);const tw=Math.max(...L.map(l=>x.measureText(l).width));x.font=F(400,17,1);const hw=x.measureText(halt(it.haltung)).width;
+ const B=M().items.filter(i=>!i.unplaced).map(it=>{x.font=F(800,24);const L=wrapT(x,it.name,250,3);const tw=Math.max(...L.map(l=>x.measureText(l).width));x.font=F(400,17,1);const hw=x.measureText(halt(it.haltung)).width;
   const w=Math.max(tw,hw)+28,h=L.length*28+40;return{it,L,w,h,cx:it.x/100*mw,cy:(1-it.y/100)*mh}});
  settle(B,mw,mh,96,96,14);
  for(const{it,L,w,h,cx:bx,cy:by}of B){
