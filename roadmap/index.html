@@ -74,7 +74,8 @@ input[type=text]:focus,input[type=date]:focus,textarea:focus,select:focus{border
 #tl{display:grid;grid-template-columns:var(--lw,180px) minmax(0,1fr);border:2px solid var(--ink);border-radius:6px;overflow-x:auto;position:relative;user-select:none}
 .names{border-right:2px solid var(--ink);background:var(--bg);position:sticky;left:0;z-index:5}
 .names .corner{border-bottom:2px solid var(--ink)}
-.names .ln{display:flex;align-items:center;padding:4px 12px;font-weight:800;font-size:15px;line-height:1.2;border-bottom:1px solid var(--linie);overflow:hidden}
+.names .ln{display:flex;align-items:center;padding:4px 12px;font-weight:800;font-size:15px;line-height:1.2;border-bottom:1px solid var(--linie);overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:700px){.names .ln{font-size:13px;padding:4px 8px}}
 .names .ln:nth-child(odd){background:var(--hell)}
 .time{position:relative;min-width:0}
 .time .hd{position:absolute;left:0;right:0;top:0;border-bottom:2px solid var(--ink)}
@@ -352,7 +353,9 @@ const SANS='"Atkinson Hyperlegible Next",Arial,sans-serif';
 let lastL=null,laneY=[];
 function renderTL(){
  const m=M(),box=$('tl'),LW=box.clientWidth<700?120:180;box.style.setProperty('--lw',LW+'px');
- const W=Math.max(620,box.clientWidth-LW-4),RH=40,HH=52;
+ /* Mindestbreite pro Einheit, damit Namen auch am Handy in die Balken passen (dann seitlich scrollen) */
+ const [r0,r1]=frozen?[frozen.rs,frozen.re]:range(m),nU=units(r0,r1,m.scale).length,minU={w:64,m:130,q:190}[m.scale];
+ const W=Math.max(box.clientWidth-LW-4,nU*minU),RH=40,HH=52;
  const L=layout(m,W,measurer(SANS,14),{pad:10,gap:10,d:20},frozen?[frozen.rs,frozen.re]:null);lastL=L;
  let y=HH;laneY=[];
  const laneH=L.lanes.map(x=>x.rows*RH+8);
