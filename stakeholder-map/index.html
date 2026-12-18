@@ -65,6 +65,7 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
    <label class="sr" for="mapSel" data-t="pickMap"></label>
    <select id="mapSel"></select>
    <button class="btn" id="bNew" data-t="newMap"></button>
+   <button class="btn" id="bEx" data-t="showEx"></button>
    <button class="btn" id="bUndo" data-t="undo" disabled></button>
    <div class="dd"><button class="btn" id="bMenu" aria-haspopup="true" aria-expanded="false"><span data-t="export"></span> ▾</button>
     <div class="menu" id="menu" hidden>
@@ -79,6 +80,12 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 </header>
 
 <style>
+.exbar{background:var(--mark);color:#1b1b1f;padding:12px 0;border-bottom:2px solid #1b1b1f}
+.exbar .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.exbar p{margin:0;font-weight:800;max-width:70ch}
+.exbar .row{margin:0}
+.exbar .btn{background:#fff;border-color:#1b1b1f;color:#1b1b1f}
+.exbar .btn.pri{background:#1b1b1f;color:#fff}
 .stepnav{border-bottom:1px solid var(--linie);padding:14px 0}
 .stepnav ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stepnav button{width:100%;min-height:56px;display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px;border:2px solid var(--linie);border-radius:6px;background:var(--bg);font-weight:800}
@@ -94,6 +101,8 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
 .proj label{display:block;font:14px var(--mono);color:var(--grau);margin-bottom:4px}
 @media(max-width:820px){.proj .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
+<div class="exbar" id="exBar" hidden><div class="wrap"><p data-t="exBarText"></p><div class="row"><button class="btn pri" id="bExOwn" data-t="exOwn"></button><button class="btn" id="bExClose" data-t="exClose"></button></div></div></div>
+
 <nav class="stepnav"><div class="wrap"><ol id="steps"></ol></div></nav>
 
 <section class="proj">
@@ -163,7 +172,6 @@ input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blau);outl
    <span><i style="background:var(--mark);border-color:#1b1b1f"></i><span data-t="h_kritisch"></span></span>
    <span><i style="border-style:dashed"></i><span data-t="h_offen"></span></span>
   </div>
-  <p class="sample" id="sampleNote" data-t="sampleNote" hidden></p>
  </div>
 
 <style>
@@ -260,7 +268,7 @@ de:{
  axY:'Einfluss →',axX:'Betroffenheit und Interesse →',
  q_zuf:'Zufrieden halten',q_zufS:'viel Einfluss, wenig betroffen',q_eng:'Eng einbinden',q_engS:'viel Einfluss, stark betroffen',q_beo:'Beobachten',q_beoS:'wenig Einfluss, wenig betroffen',q_inf:'Informiert halten',q_infS:'wenig Einfluss, stark betroffen',
  h_pro:'unterstützt',h_neutral:'neutral',h_kritisch:'kritisch',h_offen:'unklar',
- sampleNote:'Beispiel-Map mit erfundenem Projekt und erfundenen Einschätzungen. Leg über „Neue Map“ oben deine eigene an.',
+ showEx:'Beispiel ansehen',exBarText:'Du schaust dir ein Beispiel an. Projekt und Einschätzungen sind erfunden. So sieht eine fertige Map nach Schritt 4 aus.',exOwn:'Eigene Map anlegen',exClose:'Beispiel schließen',s1Ex:'Erst mal sehen, wie das am Ende aussieht?',
  planLbl:'Maßnahmenplan',planTitle:'Wer braucht was von dir?',planIntro:'Sortiert nach Feld. Oben stehen die, die du eng einbinden solltest. Haltung und nächsten Schritt trägst du direkt hier ein. Klick auf einen Namen für Notiz und mehr.',colField:'Feld',colStance:'Haltung',colNext:'Nächster Schritt',stillOpen:'noch offen',noCards:'Noch keine Kärtchen.',
  saveNote:'Gespeichert wird nur in diesem Browser auf diesem Gerät. Browserdaten löschen löscht auch die Maps. Deshalb vor Ende der Sitzung über „Export“ als Sicherung speichern.',
  basis:'Grundlage: Power-Interest-Grid nach Mendelow (1981) und Ackermann & Eden (2011).',basisLink:'Frei lesbarer Artikel dazu',
@@ -312,7 +320,7 @@ en:{
  axY:'Influence →',axX:'Impact and interest →',
  q_zuf:'Keep satisfied',q_zufS:'high influence, little impact',q_eng:'Manage closely',q_engS:'high influence, strongly affected',q_beo:'Monitor',q_beoS:'low influence, little impact',q_inf:'Keep informed',q_infS:'low influence, strongly affected',
  h_pro:'supportive',h_neutral:'neutral',h_kritisch:'critical',h_offen:'unclear',
- sampleNote:'Example map with a made-up project and made-up assessments. Use “New map” at the top to create your own.',
+ showEx:'See example',exBarText:'You are looking at an example. Project and assessments are made up. This is what a finished map looks like after step 4.',exOwn:'Create my own map',exClose:'Close example',s1Ex:'Want to see what it looks like in the end?',
  planLbl:'Action plan',planTitle:'Who needs what from you?',planIntro:'Sorted by field. The top rows show who to involve closely. Enter stance and next step right here. Click a name for notes and more.',colField:'Field',colStance:'Stance',colNext:'Next step',stillOpen:'still open',noCards:'No cards yet.',
  saveNote:'Everything is saved only in this browser on this device. Clearing browser data also deletes the maps. So save a backup via “Export” before you end your session.',
  basis:'Based on the power-interest grid by Mendelow (1981) and Ackermann & Eden (2011).',basisLink:'Free article on it',
@@ -407,8 +415,10 @@ const fixSamples=()=>{S.maps=S.maps.map(m=>m.sample&&(m.sample!==4||m.lang!==LAN
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.maps)||!S.maps.length)S={maps:[example()],cur:0,mode:'frei'};
-fixSamples();
+if(!S||!Array.isArray(S.maps))S={maps:[],cur:0};
+/* Das Beispiel gibt es nur auf Knopfdruck, unverändert wird es beim nächsten Besuch weggeräumt */
+S.maps=S.maps.filter(m=>m&&!m.sample);
+if(!S.maps.length){S.maps=[blank()];S.cur=0}
 if(S.cur>=S.maps.length)S.cur=0;
 const M=()=>S.maps[S.cur];
 let sel=null,W={step:0,a:{}},undo=[];
@@ -434,7 +444,7 @@ function renderTop(){
  $('mapSel').innerHTML=S.maps.map((m,i)=>`<option value="${i}"${i===S.cur?' selected':''}>${esc(m.projekt||t('untitled'))}</option>`).join('');
  if(document.activeElement!==$('fProj'))$('fProj').value=M().projekt;
  if(document.activeElement!==$('fZiel'))$('fZiel').value=M().ziel;
- $('sampleNote').hidden=!M().sample;
+ $('exBar').hidden=!M().sample;$('bEx').disabled=!!M().sample;
 }
 
 /* ---------- Board ---------- */
@@ -519,7 +529,8 @@ function questions(){
 
 function step1(){
  return `<div class="panel">${head4(1,t('s1Title'))}<p>${t('s1Text')}</p>
- <div class="row"><button class="btn pri" id="goNext">${t('goStep')(2)}</button></div></div>`;
+ <div class="row"><button class="btn pri" id="goNext">${t('goStep')(2)}</button></div>
+ <p class="hint">${t('s1Ex')} <button class="link" id="goEx">${t('showEx')}</button></p></div>`;
 }
 function step2(){
  const c=counts();
@@ -588,6 +599,7 @@ $('side').addEventListener('click',e=>{
  if(b.dataset.go){setStep(+b.dataset.go);return}
  if(b.dataset.ask){startAsk(b.dataset.ask);return}
  if(id==='goNext'){setStep(curStep()+1);return}
+ if(id==='goEx'){showExample();return}
  if(id==='qBack'){W.step=Math.max(0,W.step-1);renderSide();focusSide();return}
  if(id==='qCancel'||id==='qDone'){const last=id==='qDone'&&!M().items.some(i=>i.unplaced);W={step:0,a:{}};if(last)setStep(4);else{render();focusSide()}return}
  if(id==='qNext'){startAsk(b.dataset.id);return}
@@ -687,6 +699,24 @@ $('cards').addEventListener('keydown',e=>{
 
 /* Kopf */
 $('mapSel').addEventListener('change',e=>{S.cur=+e.target.value;sel=null;W={step:0,a:{}};save()});
+/* Beispiel ansehen und wieder schließen */
+let prevCur=0;
+function showExample(){
+ let i=S.maps.findIndex(m=>m.sample);
+ if(i<0){S.maps.push(example());i=S.maps.length-1}
+ if(!S.maps[S.cur]?.sample)prevCur=S.cur;
+ S.cur=i;sel=null;W={step:0,a:{}};save();window.scrollTo({top:0,behavior:'smooth'});$('bExClose').focus({preventScroll:true});
+}
+function closeExample(own){
+ const keep=S.maps[prevCur]&&!S.maps[prevCur].sample?S.maps[prevCur]:null;
+ S.maps=S.maps.filter(m=>!m.sample);
+ if(own||!S.maps.length){S.maps.push(blank());S.cur=S.maps.length-1}
+ else S.cur=Math.max(0,S.maps.indexOf(keep));
+ sel=null;W={step:0,a:{}};save();if(curStep()===1)$('fProj').focus();
+}
+$('bEx').addEventListener('click',showExample);
+$('bExClose').addEventListener('click',()=>closeExample(false));
+$('bExOwn').addEventListener('click',()=>closeExample(true));
 $('bNew').addEventListener('click',()=>{snap();S.maps.push(blank());S.cur=S.maps.length-1;sel=null;W={step:0,a:{}};save();$('fProj').focus()});
 $('fProj').addEventListener('input',e=>{M().projekt=e.target.value;delete M().sample;store();renderTop();renderSteps()});
 $('fZiel').addEventListener('input',e=>{M().ziel=e.target.value;delete M().sample;store()});
