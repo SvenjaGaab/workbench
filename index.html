@@ -55,11 +55,6 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}
    <p data-t="ttText"></p>
    <span data-t="open"></span>
   </a>
-  <a class="tool" href="adkar/">
-   <h2>ADKAR Check</h2>
-   <p data-t="adText"></p>
-   <span data-t="open"></span>
-  </a>
   <div class="soon" data-t="soon"></div>
  </div>
 </main>
@@ -70,8 +65,8 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}
 <script>
 {
 const TX={
- de:{sub:'Methoden für Change, Projekte und Org Design zum Ausprobieren',intro:'Kleine Werkzeuge, mit denen du Methoden direkt anwendest. Kostenlos und ohne Anmeldung.',toolsLbl:'Werkzeuge',smText:'Wer kann dein Projekt bremsen oder voranbringen? Bringt Einfluss und Betroffenheit auf eine Map und macht daraus einen Maßnahmenplan.',open:'Öffnen →',adText:'Wo hängt die Veränderung für jede Gruppe? Bewertet die fünf ADKAR-Stufen, zeigt den Engpass und schlägt vor, wo du ansetzen kannst.',ttName:'Timebox-Timer',ttText:'Ein großer, ruhiger Countdown für Workshops. Mit Vorwarnung, sanftem Gong und Anzeige, wie lange überzogen wird.',soon:'Weitere Werkzeuge folgen.',privacy:'Deine Eingaben bleiben in deinem Browser. Es gibt keinen Server, der sie speichert.'},
- en:{sub:'Hands-on tools for change, projects and org design',intro:'Small tools to put methods straight into practice. Free and without sign-up.',toolsLbl:'Tools',smText:'Who can slow your project down or move it forward? Maps influence and impact and turns them into an action plan.',open:'Open →',adText:'Where is the change stuck for each group? Rates the five ADKAR stages, shows the bottleneck and suggests where to start.',ttName:'Timebox Timer',ttText:'A big, calm countdown for workshops. With an early warning, a soft gong and a display of how far you are running over.',soon:'More tools are on the way.',privacy:'Your input stays in your browser. There is no server that stores it.'}};
+ de:{sub:'Methoden für Change, Projekte und Org Design zum Ausprobieren',intro:'Kleine Werkzeuge, mit denen du Methoden direkt anwendest. Kostenlos und ohne Anmeldung.',toolsLbl:'Werkzeuge',smText:'Wer kann dein Projekt bremsen oder voranbringen? Bringt Einfluss und Betroffenheit auf eine Map und macht daraus einen Maßnahmenplan.',open:'Öffnen →',ttName:'Timebox-Timer',ttText:'Ein großer, ruhiger Countdown für Workshops. Mit Vorwarnung, sanftem Gong und Anzeige, wie lange überzogen wird.',soon:'Weitere Werkzeuge folgen.',privacy:'Deine Eingaben bleiben in deinem Browser. Es gibt keinen Server, der sie speichert.'},
+ en:{sub:'Hands-on tools for change, projects and org design',intro:'Small tools to put methods straight into practice. Free and without sign-up.',toolsLbl:'Tools',smText:'Who can slow your project down or move it forward? Maps influence and impact and turns them into an action plan.',open:'Open →',ttName:'Timebox Timer',ttText:'A big, calm countdown for workshops. With an early warning, a soft gong and a display of how far you are running over.',soon:'More tools are on the way.',privacy:'Your input stays in your browser. There is no server that stores it.'}};
 const K='sg-workbench-lang';let L;
 try{L=localStorage.getItem(K)}catch(e){}
 if(L!=='de'&&L!=='en')L=(navigator.language||'').toLowerCase().startsWith('de')?'de':'en';

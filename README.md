@@ -12,13 +12,10 @@ Each tool is a single HTML page that runs in the browser, in English and German.
 | --- | --- |
 | Stakeholder Map | `stakeholder-map/` |
 | Timebox Timer | `timebox-timer/` |
-| ADKAR Check | `adkar/` |
 
 ## Sources
 
 Stakeholder Map: based on the power-interest grid by Mendelow (1981) and Ackermann & Eden (2011). Free article on it: Ackermann, Eden & McKiernan (2024), Stakeholders in strategy making, https://strathprints.strath.ac.uk/88429/1/Ackermann-etal-JSM-2024-Stakeholders-in-strategy-making.pdf
-
-ADKAR Check: based on the ADKAR model by Hiatt, J. (2006), ADKAR: a model for change in business, government and our community, Prosci. ADKAR® is a registered trademark of Prosci, Inc. This project is independent and not affiliated with Prosci. Questions and suggested measures in the tool are my own wording.
 
 ## License
 
